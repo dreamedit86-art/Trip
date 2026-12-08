@@ -240,6 +240,13 @@ body.touch .faces { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 .lobbyname .grow { flex: 1; min-width: 0; }
 .busrow b { display: flex; align-items: center; }
 .riding { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.sndpanel { position: absolute; top: 46px; right: 8px; z-index: 9; width: min(280px, calc(100vw - 16px)); padding: 12px 14px; border-radius: 14px; background: rgba(23, 13, 31, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); }
+.sndpanel .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: var(--display); letter-spacing: 0.06em; }
+.sndpanel label { display: grid; grid-template-columns: 56px 1fr 38px; gap: 8px; align-items: center; margin: 8px 0; font-size: 16px; }
+.sndpanel em { font-style: normal; text-align: right; color: var(--dim); }
+.sndpanel input[type=range] { width: 100%; height: 32px; accent-color: #ff3d9a; }
+.sndpanel .btn { width: 100%; margin-top: 6px; padding: 10px; font-size: 15px; }
+body.touch .sndpanel input[type=range] { height: 44px; }
 .kicker.sec { margin: 14px 0 8px; }
 .lobbyname { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
 .lobbyname .k { flex: none; min-width: 7.5em; }
@@ -300,8 +307,15 @@ body.touch .busrow { min-height: 56px; }
 </div>
 
 <div class="brand">ලොකු නන්ගිගේ ට්‍රිප් එක<span class="ver" id="ver"></span></div>
-<div class="topbtns"><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
+<div class="topbtns"><button type="button" id="sndTop" class="menutop" tabindex="-1" aria-label="Sound settings">SOUND</button><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
 
+<div class="sndpanel" id="sndPanel" hidden>
+  <div class="sh"><b>SOUND</b><button type="button" id="sndClose" class="mini" aria-label="Close sound settings">&times;</button></div>
+  <label><span>Engine</span><input type="range" id="sndEng" min="0" max="100" step="5"><em id="sndEngV"></em></label>
+  <label><span>Horn</span><input type="range" id="sndHorn" min="0" max="100" step="5"><em id="sndHornV"></em></label>
+  <label><span>Music</span><input type="range" id="sndMusic" min="0" max="100" step="5"><em id="sndMusicV"></em></label>
+  <button type="button" id="sndMute" class="btn alt">Mute everything</button>
+</div>
 <div class="hud ob" id="ob">
   <div class="drv" id="drv"></div>
   <div class="oh"><b id="obCount">ON BOARD 0/50</b><span id="obRate">&#9733; --</span></div>
@@ -330,7 +344,7 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.1: pick your face first, round faces on people and on the bus, and the online lobby is now the home screen. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.2: a SOUND button in the top bar to turn the engine, horn and music up or down, or mute everything. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -414,7 +428,7 @@ body.touch .busrow { min-height: 56px; }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.1';
+  var VERSION = '2.2';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1278,6 +1292,9 @@ body.touch .busrow { min-height: 56px; }
 
   /* ---------- sound ---------- */
   var AC = null, master = null, eng = null, hornG = null, hornOn = false, muted = false, audioTick = 0;
+  var SND = { engine: 0.5, horn: 1, music: 0.5 };
+  try { var sj = JSON.parse(localStorage.getItem('nangiSnd') || 'null'); if (sj) { ['engine', 'horn', 'music'].forEach(function (k) { if (typeof sj[k] === 'number' && sj[k] >= 0 && sj[k] <= 1) SND[k] = sj[k]; }); if (sj.muted === true) muted = true; } } catch (e) {}
+  function saveSnd() { try { localStorage.setItem('nangiSnd', JSON.stringify({ engine: SND.engine, horn: SND.horn, music: SND.music, muted: muted })); } catch (e) {} }
   var chipHorn = document.getElementById('chipHorn');
   function initAudio() {
     if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
@@ -1303,7 +1320,7 @@ body.touch .busrow { min-height: 56px; }
     if (on !== hornOn || (on && hornG)) {
       hornOn = on;
       chipHorn.classList.toggle('on', on);
-      if (hornG && AC) hornG.gain.setTargetAtTime(on ? 0.2 : 0, AC.currentTime, on ? 0.01 : 0.05);
+      if (hornG && AC) hornG.gain.setTargetAtTime(on ? 0.2 * SND.horn : 0, AC.currentTime, on ? 0.01 : 0.05);
     }
   }
   function blip(f) {
@@ -1500,7 +1517,7 @@ body.touch .busrow { min-height: 56px; }
       lead: [65,0,0,68, 0,70,0,0, 72,0,0,70, 0,68,0,0, 70,0,0,72, 0,75,0,0, 72,0,0,70, 0,68,65,0] }
   ];
   var tracks = SYN.map(function (sg) { return { title: sg.title, syn: sg }; });
-  var trackIdx = 0, radioOn = false, radioStarted = false, radioVol = 0.5, musicGain = null, seqTimer = null, seqNext = 0, seqStep = 0;
+  var trackIdx = 0, radioOn = false, radioStarted = false, radioVol = SND.music, musicGain = null, seqTimer = null, seqNext = 0, seqStep = 0;
   var bufSrc = null, bufStart = 0, bufOffset = 0, noiseBuf = null;
   var rTitle = document.getElementById('rTitle'), rPlay = document.getElementById('rPlay'), fileSongs = document.getElementById('fileSongs');
   function showTitle() {
@@ -1573,7 +1590,8 @@ body.touch .busrow { min-height: 56px; }
     trackIdx = (trackIdx + dir + tracks.length) % tracks.length; bufOffset = 0;
     if (radioOn) startMusic(); else showTitle();
   }
-  function setVol(d) { radioVol = clamp(radioVol + d, 0, 1); if (musicGain) musicGain.gain.value = radioVol; flash('RADIO VOLUME ' + Math.round(radioVol * 100)); }
+  function setVol(d) { setMusicVol(clamp(radioVol + d, 0, 1)); flash('RADIO VOLUME ' + Math.round(radioVol * 100)); }
+  function setMusicVol(v) { radioVol = v; SND.music = v; if (musicGain) musicGain.gain.value = v; saveSnd(); syncSnd(); }
   function addSongs(files) {
     var first = tracks.length;
     Array.prototype.forEach.call(files, function (f) { tracks.push({ title: f.name.replace(/\.[^.]+$/, ''), file: f }); });
@@ -1851,6 +1869,26 @@ body.touch .busrow { min-height: 56px; }
     showOverlay('result'); blip(988);
   }
 
+  /* ---------- sound panel ---------- */
+  var sndPanel = document.getElementById('sndPanel'), sndEng = document.getElementById('sndEng'), sndHorn = document.getElementById('sndHorn'), sndMusic = document.getElementById('sndMusic'), sndMute = document.getElementById('sndMute');
+  function syncSnd() {
+    sndEng.value = Math.round(SND.engine * 100); sndHorn.value = Math.round(SND.horn * 100); sndMusic.value = Math.round(radioVol * 100);
+    document.getElementById('sndEngV').textContent = Math.round(SND.engine * 100); document.getElementById('sndHornV').textContent = Math.round(SND.horn * 100); document.getElementById('sndMusicV').textContent = Math.round(radioVol * 100);
+    sndMute.textContent = muted ? 'Sound is OFF. Tap to turn on' : 'Mute everything';
+  }
+  function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; saveSnd(); syncSnd(); flash(muted ? 'SOUND OFF' : 'SOUND ON'); }
+  function sliderBind(el, fn) {
+    el.addEventListener('input', function () { fn(clamp((+el.value || 0) / 100, 0, 1)); });
+    el.addEventListener('change', function () { if (el.blur) el.blur(); });
+  }
+  sliderBind(sndEng, function (v) { SND.engine = v; saveSnd(); syncSnd(); });
+  sliderBind(sndHorn, function (v) { SND.horn = v; saveSnd(); syncSnd(); });
+  sliderBind(sndMusic, function (v) { setMusicVol(v); });
+  sndMute.addEventListener('click', function () { toggleMute(); if (sndMute.blur) sndMute.blur(); });
+  document.getElementById('sndTop').addEventListener('click', function (e) { initAudio(); sndPanel.hidden = !sndPanel.hidden; syncSnd(); if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
+  document.getElementById('sndClose').addEventListener('click', function () { sndPanel.hidden = true; });
+  syncSnd();
+
   /* ---------- input ---------- */
   var KEEP = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1 };
   var chipMsg = document.getElementById('chipMsg'), modeBtn = document.getElementById('modeBtn');
@@ -1895,7 +1933,7 @@ body.touch .busrow { min-height: 56px; }
     if (code === 'Escape') escAction();
     else if (code === 'KeyC') camIdx = (camIdx + 1) % CAMS.length;
     else if (code === 'KeyR') resetToRoad();
-    else if (code === 'KeyM') { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; }
+    else if (code === 'KeyM') toggleMute();
     else if (code === 'KeyG') toggleAuto();
     else if (code === 'ArrowUp' || code === 'ArrowDown') {
       if (S.auto) flash('AUTO GEARBOX. PRESS G FOR MANUAL');
@@ -2283,7 +2321,7 @@ body.touch .busrow { min-height: 56px; }
     var f = S.rpm / 60 * 3;
     eng.o1.frequency.setTargetAtTime(f, n, 0.04);
     eng.o2.frequency.setTargetAtTime(f / 2, n, 0.04);
-    eng.eg.gain.setTargetAtTime(0.09 + load * 0.09 + (S.thr ? 0.05 : 0), n, 0.08);
+    eng.eg.gain.setTargetAtTime((0.09 + load * 0.09 + (S.thr ? 0.05 : 0)) * SND.engine, n, 0.08);
     eng.lp.frequency.setTargetAtTime(200 + load * 700 + sp2 * 6, n, 0.08);
   }
 
