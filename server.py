@@ -81,6 +81,7 @@ class Client:
         self.closed = False
         self.window_start = time.monotonic()
         self.count = 0
+        self.last_chat = 0.0
 
     def send(self, obj):
         if self.closed:
@@ -198,6 +199,25 @@ def handle(c, msg):
         c.send({"t": "joined", "role": "rider", "room": code, "route": room.route,
                 "driver": room.driver.name})
         room.broadcast_room()
+    elif t == "chat":
+        # short text message: to everyone in the same bus, or to everyone in the lobby
+        text = msg.get("text")
+        if not isinstance(text, str):
+            return
+        text = "".join(ch for ch in text if ch.isprintable())
+        text = " ".join(text.split())[:120]
+        now = time.monotonic()
+        if not text or now - c.last_chat < 0.4:
+            return
+        c.last_chat = now
+        out = {"t": "c", "from": c.name, "text": text}
+        if c.room is not None:
+            for m in [c.room.driver] + c.room.riders:
+                m.send(out)
+        else:
+            for o in clients.values():
+                if o.room is None:
+                    o.send(out)
     elif t == "leave":
         leave(c)
         c.send({"t": "left"})

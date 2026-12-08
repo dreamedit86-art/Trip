@@ -240,6 +240,21 @@ body.touch .faces { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 .lobbyname .grow { flex: 1; min-width: 0; }
 .busrow b { display: flex; align-items: center; }
 .riding { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.chatpanel { position: absolute; top: 46px; right: 8px; z-index: 9; width: min(340px, calc(100vw - 16px)); padding: 12px 14px; border-radius: 14px; background: rgba(23, 13, 31, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); }
+.chatpanel .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: var(--display); letter-spacing: 0.06em; }
+.chatlog { height: min(220px, 34vh); overflow: auto; padding: 4px 2px; margin-bottom: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); -webkit-user-select: text; user-select: text; }
+.chatlog .cm { display: flex; align-items: flex-start; gap: 8px; padding: 4px 8px; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.chatlog .cm.me { flex-direction: row-reverse; }
+.chatlog .cm span.t { background: rgba(255, 255, 255, 0.12); padding: 4px 10px; border-radius: 12px; min-width: 0; }
+.chatlog .cm.me span.t { background: rgba(255, 61, 154, 0.4); }
+.chatquick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chatquick button { cursor: pointer; font-size: 22px; padding: 4px 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); }
+.chatrow { display: flex; gap: 8px; }
+.chatrow input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(0, 0, 0, 0.3); color: var(--cream); font: 500 16px var(--label); -webkit-user-select: text; user-select: text; }
+.chatrow .btn { padding: 9px 16px; font-size: 15px; }
+.chattoast { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 8; max-width: min(92vw, 460px); display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 999px; background: rgba(23, 13, 31, 0.92); border: 1px solid rgba(255, 255, 255, 0.3); font-size: 18px; pointer-events: none; }
+.chattoast span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.touch .chatquick button { padding: 8px 14px; }
 .sndpanel { position: absolute; top: 46px; right: 8px; z-index: 9; width: min(280px, calc(100vw - 16px)); padding: 12px 14px; border-radius: 14px; background: rgba(23, 13, 31, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); }
 .sndpanel .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: var(--display); letter-spacing: 0.06em; }
 .sndpanel label { display: grid; grid-template-columns: 56px 1fr 38px; gap: 8px; align-items: center; margin: 8px 0; font-size: 16px; }
@@ -307,8 +322,15 @@ body.touch .busrow { min-height: 56px; }
 </div>
 
 <div class="brand">ලොකු නන්ගිගේ ට්‍රිප් එක<span class="ver" id="ver"></span></div>
-<div class="topbtns"><button type="button" id="sndTop" class="menutop" tabindex="-1" aria-label="Sound settings">SOUND</button><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
+<div class="topbtns"><button type="button" id="chatTop" class="menutop" tabindex="-1" aria-label="Chat" hidden>CHAT</button><button type="button" id="sndTop" class="menutop" tabindex="-1" aria-label="Sound settings">SOUND</button><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
 
+<div class="chatpanel" id="chatPanel" hidden>
+  <div class="sh"><b>CHAT</b><button type="button" id="chatClose" class="mini" aria-label="Close chat">&times;</button></div>
+  <div class="chatlog" id="chatLog"><p class="note">Say hello to the people in your bus.</p></div>
+  <div class="chatquick" id="chatQuick"></div>
+  <div class="chatrow"><input id="chatIn" type="text" maxlength="120" autocomplete="off" placeholder="Type a message"><button type="button" class="btn" id="chatSend">Send</button></div>
+</div>
+<div class="chattoast" id="chatToast" hidden></div>
 <div class="sndpanel" id="sndPanel" hidden>
   <div class="sh"><b>SOUND</b><button type="button" id="sndClose" class="mini" aria-label="Close sound settings">&times;</button></div>
   <label><span>Engine</span><input type="range" id="sndEng" min="0" max="100" step="5"><em id="sndEngV"></em></label>
@@ -344,7 +366,7 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.2: a SOUND button in the top bar to turn the engine, horn and music up or down, or mute everything. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.3: chat with the other players, and your own songs play first. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -428,7 +450,7 @@ body.touch .busrow { min-height: 56px; }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.2';
+  var VERSION = '2.3';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1607,7 +1629,12 @@ body.touch .busrow { min-height: 56px; }
   try {
     fetch('songs/playlist.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
       if (!Array.isArray(list)) return;
-      list.slice(0, 40).forEach(function (it) { if (it && typeof it.file === 'string') tracks.push({ title: String(it.title || it.file).slice(0, 60), url: 'songs/' + encodeURI(it.file) }); });
+      var hosted = [];
+      list.slice(0, 40).forEach(function (it) { if (it && typeof it.file === 'string') hosted.push({ title: String(it.title || it.file).slice(0, 60), url: 'songs/' + encodeURI(it.file) }); });
+      if (!hosted.length) return;
+      tracks = hosted.concat(tracks);
+      trackIdx = radioOn ? trackIdx + hosted.length : 0;
+      showTitle();
     }).catch(function () {});
   } catch (e) {}
   showTitle();
@@ -1644,10 +1671,10 @@ body.touch .busrow { min-height: 56px; }
       lobbyBuses.innerHTML = ''; cb(false);
     }
     try { ws = new WebSocket(url); } catch (e) { fail(); return; }
-    ws.onopen = function () { settled = true; NET.ws = ws; NET.ok = true; lobbyStatus.textContent = ''; wsSend({ t: 'hello', name: crew.driver.name }); cb(true); };
+    ws.onopen = function () { settled = true; NET.ws = ws; NET.ok = true; updateChatBtn(); lobbyStatus.textContent = ''; wsSend({ t: 'hello', name: crew.driver.name }); cb(true); };
     ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.t) netMsg(m); };
     ws.onerror = fail;
-    ws.onclose = function () { var was = NET.ok && NET.ws === ws; if (!settled) { fail(); return; } if (NET.ws === ws) { NET.ok = false; NET.ws = null; } if (was) netDropped(); };
+    ws.onclose = function () { var was = NET.ok && NET.ws === ws; if (!settled) { fail(); return; } if (NET.ws === ws) { NET.ok = false; NET.ws = null; } updateChatBtn(); if (was) netDropped(); };
   }
   function netDropped() {
     clearGhosts();
@@ -1714,6 +1741,44 @@ body.touch .busrow { min-height: 56px; }
   document.getElementById('changeMe').addEventListener('click', function () { closeLobby(); openWho(); });
   document.getElementById('lobbyRetry').addEventListener('click', function () { if (NET.ws) { try { NET.ws.close(); } catch (e) {} } NET.ok = false; NET.ws = null; openLobby(); });
 
+  /* ---------- chat ---------- */
+  var chatPanel = document.getElementById('chatPanel'), chatLog = document.getElementById('chatLog'), chatIn = document.getElementById('chatIn'), chatToast = document.getElementById('chatToast'), chatTop = document.getElementById('chatTop'), chatToastT = 0;
+  var chatCount = 0;
+  function updateChatBtn() { chatTop.hidden = !NET.ok; if (!NET.ok) chatPanel.hidden = true; }
+  ['\u{1F44B}', '\u{1F602}', '\u{1F44D}', '❤️', '\u{1F68C}', '\u{1F3B6}', '\u{1F389}'].forEach(function (em) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = em; b.setAttribute('aria-label', 'Send ' + em);
+    b.addEventListener('click', function () { sendChat(em); });
+    document.getElementById('chatQuick').appendChild(b);
+  });
+  function sendChat(text) {
+    text = String(text || '').trim().slice(0, 120);
+    if (!text || !NET.ok) return;
+    wsSend({ t: 'chat', text: text });
+  }
+  function onChat(m) {
+    var from = String(m.from || ''), text = String(m.text || '').slice(0, 120);
+    if (!text) return;
+    var mine = from === crew.driver.name;
+    var who = { name: from, img: famImg(from) };
+    if (chatCount === 0) chatLog.innerHTML = '';
+    chatCount++;
+    var row = '<div class="cm' + (mine ? ' me' : '') + '">' + avatarHtml(who, 28) + '<span class="t">' + esc(text) + '</span></div>';
+    chatLog.insertAdjacentHTML ? chatLog.insertAdjacentHTML('beforeend', row) : (chatLog.innerHTML += row);
+    while (chatLog.children && chatLog.children.length > 60 && chatLog.removeChild && chatLog.firstChild) chatLog.removeChild(chatLog.firstChild);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    if (chatPanel.hidden && !mine) {
+      chatToast.innerHTML = avatarHtml(who, 30) + '<span class="t">' + esc(text) + '</span>'; chatToast.hidden = false; chatToastT = 4.5;
+    }
+  }
+  chatTop.addEventListener('click', function (e) { chatPanel.hidden = !chatPanel.hidden; if (!chatPanel.hidden) { chatToast.hidden = true; chatLog.scrollTop = chatLog.scrollHeight; } if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
+  document.getElementById('chatClose').addEventListener('click', function () { chatPanel.hidden = true; });
+  document.getElementById('chatSend').addEventListener('click', function () { sendChat(chatIn.value); chatIn.value = ''; });
+  chatIn.addEventListener('keydown', function (e) {
+    if (e.code === 'Enter') { sendChat(chatIn.value); chatIn.value = ''; e.preventDefault(); }
+    else if (e.code === 'Escape') { if (chatIn.blur) chatIn.blur(); chatPanel.hidden = true; }
+    e.stopPropagation();
+  });
+
   function escAction() {
     if (mode === 'ride') { openLobby(); return; }
     if (mode === 'drive' && NET.ok) {
@@ -1728,6 +1793,7 @@ body.touch .busrow { min-height: 56px; }
   function netMsg(m) {
     switch (m.t) {
       case 'hi': NET.id = m.id | 0; break;
+      case 'c': onChat(m); break;
       case 'lobby': if (phase === 'lobby') renderLobby(m); break;
       case 'err': lobbyStatus.textContent = String(m.why || 'Something went wrong.'); if (mode === 'drive') flash(String(m.why || '')); break;
       case 'joined':
@@ -2351,6 +2417,7 @@ body.touch .busrow { min-height: 56px; }
     if (phase === 'drive') { step(dt); stopsStep(dt); trafficStep(dt); if (mode === 'drive') netDriverTick(dt); }
     else if (phase === 'ride') ridersStep(dt);
     if (phase === 'drive' || phase === 'ride') ghostsStep(dt);
+    if (chatToastT > 0) { chatToastT -= dt; if (chatToastT <= 0) chatToast.hidden = true; }
     visuals(dt); audio(dt); hud(dt);
     renderer.render(scene, camera);
     if (first) { first = false; loading.hidden = true; loading.style.display = 'none'; window.focus(); }
