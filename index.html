@@ -246,6 +246,17 @@ body.touch .faces { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 .talk.on { background: #e6248f; border-color: #fff; box-shadow: 0 0 0 8px rgba(255, 61, 154, 0.35); }
 body.touch .talk { right: auto; left: 12px; bottom: calc(var(--pb) * 1.62 + 34px); }
 body.touch.ride .talk { left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 100px; height: 100px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
+.swatches button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.35); cursor: pointer; padding: 0; }
+.swatches button.sel { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); transform: scale(1.1); }
+.mwlist { display: grid; gap: 8px; margin: 8px 0; }
+.mwrow { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); }
+.mwrow .dot { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #fff; margin-left: auto; }
+.mwrow .host { font: 700 12px var(--label); letter-spacing: 0.08em; color: #ffe66d; }
+.ranks { display: grid; gap: 6px; margin: 10px 0; }
+.ranks .mwrow b { font: 800 20px var(--label); min-width: 1.4em; }
+.ranks .mwrow span.t { margin-left: auto; font: 700 16px var(--label); }
+.countdown { position: absolute; left: 0; right: 0; top: 22%; z-index: 30; text-align: center; font: 900 clamp(80px, 22vw, 180px) var(--label); color: #fff; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7); pointer-events: none; }
 .people { position: absolute; left: 6px; top: 96px; z-index: 40; display: flex; flex-direction: column; gap: 6px; max-height: calc(100% - 200px); overflow: hidden; pointer-events: none; }
 .people .pp { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); background: rgba(23, 13, 31, 0.8); }
 .people .pp img, .people .pp .av { width: 100% !important; height: 100% !important; border-radius: 50%; display: block; }
@@ -385,7 +396,7 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.5: talk to everybody online, not only your bus (hold the TALK button or the V key), and see who is online. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.6: race matches with friends (invite on WhatsApp) and bus colors. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -407,10 +418,25 @@ body.touch .busrow { min-height: 56px; }
       <div><span class="k">Missed stops</span><span class="v" id="rMiss">--</span></div>
       <div><span class="k">Bumps</span><span class="v" id="rBump">--</span></div>
     </div>
+    <div class="ranks" id="rRank" hidden></div>
     <p class="bestline" id="rBest"></p>
     <div class="foot"><button type="button" class="btn" id="againBtn">Drive again</button><button type="button" class="btn alt" id="menuBtn">Choose route</button></div>
   </div>
 </div>
+
+<div id="mwait" class="overlay" hidden>
+  <div class="card">
+    <div class="kicker">Race match <span class="vtag" id="mwCode"></span></div>
+    <h1 class="big sm" id="mwRoute">--</h1>
+    <div class="mwlist" id="mwList"></div>
+    <div class="kicker sec">Your bus color</div>
+    <div class="swatches" id="colRow2"></div>
+    <p class="note">While you wait: use <b>CHAT</b> (top) and the <b>HOLD TO TALK</b> button. Everyone starts at the same place after a 3-2-1 countdown.</p>
+    <p class="note" id="mwNote"></p>
+    <div class="foot"><button type="button" class="btn" id="mwStart">Start race</button><button type="button" class="btn alt" id="mwInvite">Invite on WhatsApp</button><button type="button" class="btn alt" id="mwLeave">Leave match</button></div>
+  </div>
+</div>
+<div class="countdown" id="countdown" hidden></div>
 
 <div id="who" class="overlay" hidden>
   <div class="card">
@@ -426,7 +452,13 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Play online <span class="vtag" id="lobbyOnline"></span></div>
     <h1 class="big sm">Drive a bus or ride along</h1>
     <div class="lobbyname"><span id="meFace"></span><span class="k grow">You are playing as</span><button type="button" class="mini" id="changeMe">Change person</button></div>
-    <div class="kicker sec">Drive your own bus</div>
+    <div class="kicker sec">Your bus color</div>
+    <div class="swatches" id="colRow"></div>
+    <div class="kicker sec">Race match: challenge your family</div>
+    <p class="note" style="margin:0 0 8px">Pick a route. Friends join, then you start together.</p>
+    <div class="routes" id="matchRoutes"></div>
+    <div class="buses" id="lobbyMatches"></div>
+    <div class="kicker sec">Or just drive your own bus</div>
     <div class="routes" id="lobbyRoutes"></div>
     <div class="kicker sec">Or ride along in a bus that is running</div>
     <div class="buses" id="lobbyBuses"><p class="note">Connecting...</p></div>
@@ -469,7 +501,7 @@ body.touch .busrow { min-height: 56px; }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.5';
+  var VERSION = '2.6';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1131,14 +1163,19 @@ body.touch .busrow { min-height: 56px; }
     lamp: new T.MeshBasicMaterial({ color: 0xfff3c4 })
   };
 
+  var BUS_COLORS = [[0xa80f72, 0xe6248f, 0xff6cb8], [0x8f1212, 0xd62828, 0xff6b6b], [0xb85a00, 0xf08a1c, 0xffc266], [0xb08a00, 0xf2c230, 0xffe680],
+    [0x14612f, 0x2fb36b, 0x84e3ad], [0x153f8f, 0x2f6fd6, 0x8fb8ff], [0x4a1d8f, 0x7b4fd6, 0xc0a4ff], [0x0e6b6b, 0x1fb3b3, 0x8ff0f0]];
+  var BUS_CSS = ['#e6248f', '#d62828', '#f08a1c', '#f2c230', '#2fb36b', '#2f6fd6', '#7b4fd6', '#1fb3b3'];
   function buildBus() {
     var bus = new T.Group(), body = new T.Group(); bus.add(body);
     var P = { bus: bus, body: body, frontSign: null, rearSign: null, spins: [], front: [], leds: [], tailMat: new T.MeshBasicMaterial({ color: 0x7a1515 }) };
 
     bx(body, 2.3, 0.4, 10.6, M.dark, 0, 0.75, 0);
-    bx(body, 2.5, 0.9, 10.8, M.magenta, 0, 1.3, 0);
-    bx(body, 2.5, 1.1, 10.8, M.pink, 0, 2.3, 0);
-    bx(body, 2.5, 0.42, 10.8, M.blush, 0, 3.06, 0);
+    var cA = lamb(0xa80f72), cB = lamb(0xe6248f), cC = lamb(0xff6cb8);
+    P.recolor = function (i) { var c = BUS_COLORS[i | 0] || BUS_COLORS[0]; cA.color.setHex(c[0]); cB.color.setHex(c[1]); cC.color.setHex(c[2]); };
+    bx(body, 2.5, 0.9, 10.8, cA, 0, 1.3, 0);
+    bx(body, 2.5, 1.1, 10.8, cB, 0, 2.3, 0);
+    bx(body, 2.5, 0.42, 10.8, cC, 0, 3.06, 0);
     bx(body, 2.36, 0.14, 10.6, M.roof, 0, 3.34, 0);
 
     [-1, 1].forEach(function (s) {
@@ -1174,7 +1211,7 @@ body.touch .busrow { min-height: 56px; }
       var lamp = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.1, 20), M.lamp);
       lamp.rotation.x = Math.PI / 2; lamp.position.set(s * 1.03, 1.4, 5.45); body.add(lamp);
     });
-    bx(body, 2.56, 0.32, 0.38, M.blush, 0, 0.95, 5.5);
+    bx(body, 2.56, 0.32, 0.38, cC, 0, 0.95, 5.5);
     bx(body, 2.5, 0.05, 0.4, M.chrome, 0, 1.13, 5.5);
     for (var rl = -2; rl <= 2; rl++) bx(body, 0.18, 0.1, 0.12, M.lamp, rl * 0.4, 3.47, 5.25);
 
@@ -1211,7 +1248,7 @@ body.touch .busrow { min-height: 56px; }
     [-1.05, -0.82].forEach(function (x) { bx(body, 0.05, 2.7, 0.05, M.chrome, x, 2.25, -5.52); });
     for (var ld = 0; ld < 9; ld++) bx(body, 0.28, 0.04, 0.04, M.chrome, -0.935, 1.05 + ld * 0.3, -5.52);
     bx(body, 2.56, 0.3, 0.4, M.dark, 0, 0.95, -5.5);
-    bx(body, 2.0, 0.5, 0.04, M.blush, 0, 0.62, -5.72);
+    bx(body, 2.0, 0.5, 0.04, cC, 0, 0.62, -5.72);
     bx(body, 1.8, 0.08, 0.05, M.white, 0, 0.8, -5.74);
     [-1, 1].forEach(function (s) { bx(body, 0.9, 0.45, 0.04, M.dark, s * 0.8, 0.5, -3.7); });
 
@@ -1267,6 +1304,8 @@ body.touch .busrow { min-height: 56px; }
   }
   var bus = buildBus();
   scene.add(bus.bus);
+  var myCol = 0; try { myCol = Math.max(0, Math.min(7, parseInt(localStorage.getItem('nangiCol') || '0', 10) || 0)); } catch (e) {}
+  bus.recolor(myCol);
 
   /* ---------- game state ---------- */
   var VTOP = 50, BRAKE = 10, WHEELBASE = 6.4, GRIP = 9.5;
@@ -1409,7 +1448,7 @@ body.touch .busrow { min-height: 56px; }
   }
   function resumeTrip() { showOverlay(null); phase = 'drive'; }
   resumeBtn.addEventListener('click', resumeTrip);
-  function again() { if (mode === 'ride') openLobby(); else if (mode === 'drive') { if (NET.ok) netCreate(curRoute); else startRoute(curRoute, 'solo'); } else startRoute(curRoute, 'solo'); }
+  function again() { if (mode === 'ride' || NET.match) openLobby(); else if (mode === 'drive') { if (NET.ok) netCreate(curRoute); else startRoute(curRoute, 'solo'); } else startRoute(curRoute, 'solo'); }
   document.getElementById('againBtn').addEventListener('click', again);
   document.getElementById('menuBtn').addEventListener('click', function () { if (mode === 'ride' || mode === 'drive') openLobby(); else { setMode('solo'); openMenu(false); } });
 
@@ -1434,6 +1473,7 @@ body.touch .busrow { min-height: 56px; }
     document.getElementById('rMiss').textContent = S.missed;
     document.getElementById('rBump').textContent = S.bumps;
     document.getElementById('rBest').textContent = isBest ? 'New best fare for this route!' : 'Best on this route: Rs ' + bests[curRoute];
+    renderRanks();
     showOverlay('result');
     blip(988);
     if (mode === 'drive') wsSend({ t: 'end', rt: curDef.name, tm: Math.round(S.tripT), f: S.fare, dl: S.delivered, rate: S.rateN ? Math.round(avg * 10) / 10 : 0, rn: S.rateN, late: S.late, miss: S.missed, bump: S.bumps, drv: crew.driver.name });
@@ -1659,12 +1699,15 @@ body.touch .busrow { min-height: 56px; }
   showTitle();
 
   /* ---------- online play ---------- */
-  var NET = { ws: null, ok: false, id: 0, riders: [], ghosts: {}, target: null, tAt: 0, first: true, pending: -1, sAcc: 0, hAcc: 0, lobbyTimer: 0, driverName: '', leaveArm: -10 };
+  var NET = { match: 0, ranks: null, cd: 0, joinCode: '', mw: null, ws: null, ok: false, id: 0, riders: [], ghosts: {}, target: null, tAt: 0, first: true, pending: -1, sAcc: 0, hAcc: 0, lobbyTimer: 0, driverName: '', leaveArm: -10 };
+  var mwaitEl = document.getElementById('mwait'), mwList = document.getElementById('mwList'), mwStart = document.getElementById('mwStart'), countdownEl = document.getElementById('countdown'), rankEl = document.getElementById('rRank'),
+      colRow = document.getElementById('colRow'), colRow2 = document.getElementById('colRow2'), lobbyMatches = document.getElementById('lobbyMatches'), matchRoutes = document.getElementById('matchRoutes');
   var lobbyEl = document.getElementById('lobby'), lobbyStatus = document.getElementById('lobbyStatus'), lobbyBuses = document.getElementById('lobbyBuses'),
       lobbyRoutes = document.getElementById('lobbyRoutes'), meFace = document.getElementById('meFace'), srvInput = document.getElementById('srvInput'), lobbyOnline = document.getElementById('lobbyOnline');
   function setMode(m) { mode = m; document.body.classList.toggle('ride', m === 'ride'); if (m !== 'ride' && m !== 'drive') { NET.riders = []; } renderDriver(); updateTalkBtn(); }
   function wsSend(o) { try { if (NET.ws && NET.ws.readyState === 1) NET.ws.send(JSON.stringify(o)); } catch (e) {} }
   function savedServer() { try { return localStorage.getItem('nangiServer') || ''; } catch (e) { return ''; } }
+  try { var mq = /[?&]match=([A-Za-z0-9]{4})/.exec(typeof location !== 'undefined' ? location.search || '' : ''); if (mq) NET.joinCode = mq[1].toUpperCase(); } catch (e) {}
   function defaultServer() {
     var q = '';
     if (typeof location === 'undefined') return '';
@@ -1690,13 +1733,14 @@ body.touch .busrow { min-height: 56px; }
       lobbyBuses.innerHTML = ''; cb(false);
     }
     try { ws = new WebSocket(url); } catch (e) { fail(); return; }
-    ws.onopen = function () { settled = true; NET.ws = ws; NET.ok = true; updateChatBtn(); lobbyStatus.textContent = ''; wsSend({ t: 'hello', name: crew.driver.name }); cb(true); };
+    ws.onopen = function () { settled = true; NET.ws = ws; NET.ok = true; updateChatBtn(); lobbyStatus.textContent = ''; wsSend({ t: 'hello', name: crew.driver.name }); wsSend({ t: 'color', col: myCol }); cb(true); };
     try { ws.binaryType = 'arraybuffer'; } catch (e) {}
     ws.onmessage = function (e) { if (typeof e.data !== 'string') { voiceIn(e.data); return; } var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.t) netMsg(m); };
     ws.onerror = fail;
     ws.onclose = function () { var was = NET.ok && NET.ws === ws; if (!settled) { fail(); return; } if (NET.ws === ws) { NET.ok = false; NET.ws = null; } updateChatBtn(); if (was) netDropped(); };
   }
   function netDropped() {
+    NET.match = 0; NET.cd = 0; countdownEl.hidden = true; if (phase === 'mwait') { mwaitEl.hidden = true; }
     clearGhosts();
     if (mode === 'ride' && (phase === 'ride' || phase === 'done')) { openLobby('The connection to the server was lost.'); }
     else if (mode === 'drive') { setMode('solo'); flash('ONLINE CONNECTION LOST. YOU ARE DRIVING ALONE'); S.msgT = 5; }
@@ -1704,21 +1748,28 @@ body.touch .busrow { min-height: 56px; }
   }
   function netCreate(i) {
     NET.pending = i;
-    wsSend({ t: 'create', route: i });
+    NET.match = 0; wsSend({ t: 'create', route: i });
   }
   function openLobby(note) {
     if (NET.ok && (mode === 'ride' || mode === 'drive')) wsSend({ t: 'leave' });
+    if (NET.ok && NET.match) { wsSend({ t: 'mleave' }); }
+    NET.match = 0; NET.ranks = null; NET.cd = 0; countdownEl.hidden = true; mwaitEl.hidden = true; rankEl.hidden = true;
     setMode('solo'); clearGhosts();
     showOverlay(null); lobbyEl.hidden = false; phase = 'lobby';
     renderMe(); srvInput.value = savedServer() || defaultServer();
     lobbyBuses.innerHTML = '<p class="note">Connecting...</p>'; lobbyStatus.textContent = note || '';
-    netConnect(function (ok) { if (ok) { if (note) lobbyStatus.textContent = ''; wsSend({ t: 'lobby' }); } });
+    netConnect(function (ok) { if (ok) { if (note) lobbyStatus.textContent = ''; if (NET.joinCode) { wsSend({ t: 'mjoin', code: NET.joinCode }); NET.joinCode = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} } wsSend({ t: 'lobby' }); } });
     clearInterval(NET.lobbyTimer);
     NET.lobbyTimer = setInterval(function () { if (phase === 'lobby' && NET.ok) wsSend({ t: 'lobby' }); }, 2500);
   }
   function closeLobby() { lobbyEl.hidden = true; clearInterval(NET.lobbyTimer); }
   function renderLobby(m) {
     lobbyOnline.textContent = (m.online || 0) + ' online';
+    var ms = Array.isArray(m.matches) ? m.matches : [];
+    lobbyMatches.innerHTML = ms.map(function (r) {
+      var rt = ROUTES[r.route] ? ROUTES[r.route].name : 'Route ' + r.route;
+      return '<button type="button" class="busrow" data-match="' + esc(r.code) + '"><b>' + avatarHtml({ name: r.host, img: famImg(String(r.host)) }, 44) + '</b><span>RACE &middot; ' + esc(rt) + ' &middot; ' + (r.n | 0) + ' waiting</span><span class="go">JOIN</span></button>';
+    }).join('');
     var rooms = Array.isArray(m.rooms) ? m.rooms : [];
     if (!rooms.length) { lobbyBuses.innerHTML = '<p class="note">No buses are running right now. Drive your own, and friends can ride along.</p>'; return; }
     lobbyBuses.innerHTML = rooms.map(function (r) {
@@ -1733,6 +1784,66 @@ body.touch .busrow { min-height: 56px; }
     b.addEventListener('click', function () { if (NET.ok) netCreate(i); else lobbyStatus.textContent = 'Not connected to a server yet.'; });
     lobbyRoutes.appendChild(b);
   });
+  lobbyMatches.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    var code = b && b.getAttribute('data-match');
+    if (code && NET.ok) wsSend({ t: 'mjoin', code: code });
+  });
+  ROUTES.forEach(function (r, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'route'; b.style.setProperty('--ac', ACCENT[i]);
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="nm">Race: ' + r.name + '</span><span class="bl">Challenge friends</span>';
+    b.addEventListener('click', function () { if (NET.ok) wsSend({ t: 'mcreate', route: i }); else lobbyStatus.textContent = 'Not connected to a server yet.'; });
+    matchRoutes.appendChild(b);
+  });
+  function buildSwatches(el) {
+    BUS_CSS.forEach(function (c, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Bus color ' + (i + 1)); b.dataset.i = i;
+      b.addEventListener('click', function () { setMyColor(i); });
+      el.appendChild(b);
+    });
+  }
+  function setMyColor(i) {
+    myCol = i; bus.recolor(i);
+    try { localStorage.setItem('nangiCol', String(i)); } catch (e) {}
+    wsSend({ t: 'color', col: i }); markSwatches();
+  }
+  function markSwatches() { [colRow, colRow2].forEach(function (el) { Array.prototype.forEach.call(el.children, function (b) { b.classList.toggle('sel', +b.dataset.i === myCol); }); }); }
+  buildSwatches(colRow); buildSwatches(colRow2); markSwatches();
+  /* waiting room */
+  function myRoomMw() { return NET.mw; }
+  function renderWait(m) {
+    NET.mw = m; NET.match = 1;
+    if (phase !== 'mwait') { closeLobby(); showOverlay(null); phase = 'mwait'; mwaitEl.hidden = false; chatPanel.hidden = false; }
+    document.getElementById('mwCode').textContent = m.code;
+    document.getElementById('mwRoute').textContent = ROUTES[m.route] ? ROUTES[m.route].name : 'Route';
+    var meHost = m.host === NET.id;
+    mwList.innerHTML = (m.members || []).map(function (x) {
+      var nm = String(x.name || '');
+      return '<div class="mwrow">' + avatarHtml({ name: nm, img: famImg(nm) }, 44) + (x.id === m.host ? '<span class="host">HOST</span>' : '') + '<span class="dot" style="background:' + (BUS_CSS[x.col | 0] || BUS_CSS[0]) + '"></span></div>';
+    }).join('');
+    var n = (m.members || []).length;
+    mwStart.hidden = !meHost; mwStart.disabled = n < 2;
+    document.getElementById('mwNote').textContent = meHost ? (n < 2 ? 'Invite your family. You can start when one more player joins.' : 'Everyone ready? Press Start race.') : 'Waiting for the host to start the race.';
+    markSwatches();
+  }
+  mwStart.addEventListener('click', function () { wsSend({ t: 'mstart' }); });
+  document.getElementById('mwLeave').addEventListener('click', function () { openLobby(); });
+  document.getElementById('mwInvite').addEventListener('click', function () {
+    if (!NET.mw) return;
+    var url = location.origin + location.pathname + '?match=' + NET.mw.code;
+    var text = 'Come race me in Lokunangi Trip! Tap to join: ' + url;
+    try { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {}
+  });
+  function renderRanks() {
+    var r = NET.ranks;
+    if (!NET.match || !r) { rankEl.hidden = true; return; }
+    rankEl.innerHTML = r.ranks.map(function (x, i) {
+      var nm = String(x.name || '');
+      return '<div class="mwrow"><b>' + (i + 1) + '</b>' + avatarHtml({ name: nm, img: famImg(nm) }, 36) + '<span class="t">' + fmtTime(x.tm) + '</span><span class="dot" style="background:' + (BUS_CSS[x.col | 0] || BUS_CSS[0]) + '"></span></div>';
+    }).join('') + (r.left > 0 ? '<p class="note">Still racing: ' + r.left + '</p>' : '<p class="note">Race finished!</p>');
+    rankEl.hidden = false;
+  }
   lobbyBuses.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     var code = b && b.getAttribute('data-room');
@@ -1933,12 +2044,14 @@ body.touch .busrow { min-height: 56px; }
       case 'hi': NET.id = m.id | 0; break;
       case 'c': onChat(m); break;
       case 'v': talkerSet(m); break;
+      case 'mw': if (m.state === 'wait' && (phase === 'lobby' || phase === 'mwait')) renderWait(m); break;
+      case 'mres': NET.ranks = m; if (phase === 'done') renderRanks(); else if (phase === 'drive' && NET.match && m.ranks.length) { flash('A PLAYER FINISHED THE RACE'); S.msgT = 3; } break;
       case 'who': NET.people = (m.p || []).slice(0, 60); renderPeople(); updateTalkBtn(); break;
       case 'lobby': if (phase === 'lobby') renderLobby(m); break;
       case 'err': lobbyStatus.textContent = String(m.why || 'Something went wrong.'); if (mode === 'drive') flash(String(m.why || '')); break;
       case 'joined':
-        closeLobby();
-        if (m.role === 'driver') { var rt = NET.pending >= 0 ? NET.pending : (m.route | 0); NET.pending = -1; startRoute(clamp(rt, 0, ROUTES.length - 1), 'drive'); }
+        closeLobby(); mwaitEl.hidden = true; if (m.match) { NET.match = 1; NET.ranks = null; chatPanel.hidden = true; } else NET.match = 0;
+        if (m.role === 'driver') { var rt = NET.pending >= 0 ? NET.pending : (m.route | 0); NET.pending = -1; startRoute(clamp(rt, 0, ROUTES.length - 1), 'drive'); if (m.match) NET.cd = 4; }
         else { NET.driverName = String(m.driver || 'Driver'); startRide(clamp(m.route | 0, 0, ROUTES.length - 1)); }
         break;
       case 'room': NET.riders = Array.isArray(m.riders) ? m.riders.map(String) : []; if (m.driver) NET.driverName = String(m.driver); renderDriver(); break;
@@ -1947,7 +2060,7 @@ body.touch .busrow { min-height: 56px; }
       case 'h': if (mode === 'ride') applyHud(m); break;
       case 'm': if (mode === 'ride') flash(String(m.text || '')); break;
       case 'end': if (mode === 'ride') riderResult(m); break;
-      case 'g': if (phase === 'drive' || phase === 'ride') { var g = ghostFor(m); g.tx = m.x; g.tz = m.z; g.th = m.h; g.v = m.v; g.st = m.st; g.seen = 0; } break;
+      case 'g': if (phase === 'drive' || phase === 'ride') { var g = ghostFor(m); if (m.col !== g.col) { g.col = m.col | 0; g.P.recolor(g.col); } g.tx = m.x; g.tz = m.z; g.th = m.h; g.v = m.v; g.st = m.st; g.seen = 0; } break;
       case 'gx': removeGhost(m.id); break;
     }
   }
@@ -2131,6 +2244,7 @@ body.touch .busrow { min-height: 56px; }
       return;
     }
     if (phase === 'who') return;
+    if (phase === 'mwait') { if (code === 'Escape') openLobby(); return; }
     if (phase === 'lobby') { if (code === 'Escape') { closeLobby(); setMode('solo'); openMenu(false); } return; }
     if (phase === 'done') {
       if (code === 'Enter') again();
@@ -2170,6 +2284,7 @@ body.touch .busrow { min-height: 56px; }
     if (phase === 'drive' || phase === 'ride') escAction();
     else if (phase === 'paused') resumeTrip();
     else if (phase === 'done') { if (mode === 'ride' || mode === 'drive') openLobby(); else { setMode('solo'); openMenu(false); } }
+    else if (phase === 'mwait') openLobby();
     else if (phase === 'lobby') { closeLobby(); setMode('solo'); openMenu(false); }
     menuTop.blur();
   });
@@ -2556,7 +2671,11 @@ body.touch .busrow { min-height: 56px; }
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; tAll += dt;
-    if (phase === 'drive') { step(dt); stopsStep(dt); trafficStep(dt); if (mode === 'drive') netDriverTick(dt); }
+    if (phase === 'drive') {
+      if (NET.cd > 0) { NET.cd -= dt; var c3 = Math.ceil(NET.cd - 1); countdownEl.hidden = false; countdownEl.textContent = c3 > 0 ? String(c3) : 'GO!'; if (NET.cd <= 0) countdownEl.hidden = true; }
+      else { step(dt); stopsStep(dt); trafficStep(dt); }
+      if (mode === 'drive') netDriverTick(dt);
+    }
     else if (phase === 'ride') ridersStep(dt);
     if (phase === 'drive' || phase === 'ride') ghostsStep(dt);
     talkersCheck();

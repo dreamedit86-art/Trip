@@ -36,6 +36,9 @@ CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 clients = {}   # id -> Client
 rooms = {}     # code -> Room
+matches = {}   # code -> Match
+MATCH_MAX = 8
+MAX_MATCHES = 30
 _next_id = [1]
 
 
@@ -84,6 +87,8 @@ class Client:
         self.last_chat = 0.0
         self.talking = False
         self.named = False
+        self.match = None
+        self.color = 0
         self.vwin = 0.0
         self.vbytes = 0
 
@@ -156,9 +161,54 @@ class Room:
 def new_code():
     for _ in range(200):
         code = "".join(random.choice(CODE_CHARS) for _ in range(4))
-        if code not in rooms:
+        if code not in rooms and code not in matches:
             return code
     return None
+
+
+class Match:
+    def __init__(self, code, route, host):
+        self.code = code
+        self.route = route
+        self.host = host
+        self.members = [host]
+        self.state = "wait"      # wait -> race
+        self.results = []
+
+    def info(self):
+        return {"code": self.code, "route": self.route, "host": self.host.name, "n": len(self.members)}
+
+    def send(self, obj):
+        for m in self.members:
+            m.send(obj)
+
+    def waiting(self):
+        return {"t": "mw", "code": self.code, "route": self.route, "host": self.host.id,
+                "state": self.state,
+                "members": [{"id": m.id, "name": m.name, "col": m.color} for m in self.members]}
+
+    def ranks(self):
+        rs = sorted(self.results, key=lambda r: r["tm"])
+        return {"t": "mres", "route": self.route, "ranks": rs,
+                "left": max(0, len(self.members) - len(self.results))}
+
+
+def match_leave(c):
+    m = c.match
+    if m is None:
+        return
+    c.match = None
+    if c in m.members:
+        m.members.remove(c)
+    if not m.members:
+        matches.pop(m.code, None)
+        return
+    if m.host is c:
+        m.host = m.members[0]
+    if m.state == "wait":
+        m.send(m.waiting())
+    else:
+        m.send(m.ranks())
 
 
 def leave(c, reason=None):
@@ -203,9 +253,63 @@ def handle(c, msg):
         broadcast_who()
     elif t == "lobby":
         c.send({"t": "lobby", "rooms": [r.info() for r in rooms.values()],
+                "matches": [m.info() for m in matches.values() if m.state == "wait"][:20],
                 "online": len(clients)})
+    elif t == "color":
+        c.color = int(num(msg.get("col"), 0, 7, 0))
+        if c.match is not None and c.match.state == "wait":
+            c.match.send(c.match.waiting())
+    elif t == "mcreate":
+        leave(c)
+        match_leave(c)
+        if len(matches) >= MAX_MATCHES:
+            c.send({"t": "err", "why": "Too many matches. Try again soon."})
+            return
+        route = int(num(msg.get("route"), 0, 9, 0))
+        m = Match(new_code(), route, c)
+        matches[m.code] = m
+        c.match = m
+        c.send(m.waiting())
+    elif t == "mjoin":
+        code = str(msg.get("code", "")).upper()[:4]
+        m = matches.get(code)
+        if m is None or m.state != "wait":
+            c.send({"t": "err", "why": "That match is not open any more."})
+            return
+        if c.match is m:
+            c.send(m.waiting())
+            return
+        if len(m.members) >= MATCH_MAX:
+            c.send({"t": "err", "why": "That match is full."})
+            return
+        leave(c)
+        match_leave(c)
+        m.members.append(c)
+        c.match = m
+        m.send(m.waiting())
+    elif t == "mleave":
+        match_leave(c)
+        c.send({"t": "mleft"})
+    elif t == "mstart":
+        m = c.match
+        if m is None or m.host is not c or m.state != "wait":
+            return
+        if len(m.members) < 2:
+            c.send({"t": "err", "why": "Wait for at least one more player."})
+            return
+        m.state = "race"
+        m.results = []
+        for o in list(m.members):
+            leave(o)
+            code = new_code()
+            room = Room(code, m.route, o)
+            rooms[code] = room
+            o.room, o.role, o.route = room, "driver", m.route
+            o.send({"t": "joined", "role": "driver", "room": code, "route": m.route, "match": 1})
+            room.broadcast_room()
     elif t == "create":
         leave(c)
+        match_leave(c)
         route = int(num(msg.get("route"), 0, 9, 0))
         if len(rooms) >= MAX_ROOMS:
             c.send({"t": "err", "why": "Too many buses are running. Try again soon."})
@@ -218,6 +322,7 @@ def handle(c, msg):
         room.broadcast_room()
     elif t == "join":
         leave(c)
+        match_leave(c)
         code = str(msg.get("room", "")).upper()[:4]
         room = rooms.get(code)
         if room is None:
@@ -243,7 +348,9 @@ def handle(c, msg):
             return
         c.last_chat = now
         out = {"t": "c", "from": c.name, "text": text}
-        if c.room is not None:
+        if c.match is not None:
+            c.match.send(out)
+        elif c.room is not None:
             for m in [c.room.driver] + c.room.riders:
                 m.send(out)
         else:
@@ -280,7 +387,7 @@ def handle(c, msg):
         for r in room.riders:
             r.send(s)
         ghost = {"t": "g", "id": c.id, "name": c.name, "x": s["x"], "z": s["z"], "h": s["h"],
-                 "v": s["v"], "st": s["st"]}
+                 "v": s["v"], "st": s["st"], "col": c.color}
         for o in clients.values():
             if o is not c and o.role == "driver" and o.route == c.route:
                 o.send(ghost)
@@ -295,6 +402,12 @@ def handle(c, msg):
     elif t == "end" and c.role == "driver":
         room = c.room
         out = clean(msg)
+        mm = c.match
+        if mm is not None and mm.state == "race" and all(r["id"] != c.id for r in mm.results):
+            mm.results.append({"id": c.id, "name": c.name, "col": c.color,
+                               "tm": int(num(msg.get("tm"), 0, 100000, 0)),
+                               "f": int(num(msg.get("f"), 0, 1000000, 0))})
+            mm.send(mm.ranks())
         for r in list(room.riders):
             r.send(out)
             r.room = None
@@ -457,6 +570,7 @@ async def on_connect(reader, writer):
     finally:
         if c is not None:
             leave(c, "The driver disconnected.")
+            match_leave(c)
             clients.pop(c.id, None)
             c.closed = True
             if c.talking:
