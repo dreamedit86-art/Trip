@@ -89,6 +89,7 @@ class Client:
         self.named = False
         self.match = None
         self.color = 0
+        self.prog = 0
         self.vwin = 0.0
         self.vbytes = 0
 
@@ -174,6 +175,30 @@ class Match:
         self.members = [host]
         self.state = "wait"      # wait -> race
         self.results = []
+        self.last_pos = 0.0
+        self.last_order = None
+
+    def order(self):
+        done = [r["id"] for r in sorted(self.results, key=lambda r: r["tm"])]
+        out = []
+        for i in done:
+            for m in self.members:
+                if m.id == i:
+                    out.append([m.id, m.name, m.color, 1])
+        rest = sorted([m for m in self.members if m.id not in done], key=lambda m: -m.prog)
+        for m in rest:
+            out.append([m.id, m.name, m.color, 0])
+        return out
+
+    def push_pos(self, force=False):
+        now = time.monotonic()
+        if not force and now - self.last_pos < 0.4:
+            return
+        self.last_pos = now
+        o = self.order()
+        if force or o != self.last_order:
+            self.last_order = o
+            self.send({"t": "pos", "o": o})
 
     def info(self):
         return {"code": self.code, "route": self.route, "host": self.host.name, "n": len(self.members)}
@@ -299,6 +324,9 @@ def handle(c, msg):
             return
         m.state = "race"
         m.results = []
+        m.last_order = None
+        for o in m.members:
+            o.prog = 0
         for o in list(m.members):
             leave(o)
             code = new_code()
@@ -391,6 +419,10 @@ def handle(c, msg):
         for o in clients.values():
             if o is not c and o.role == "driver" and o.route == c.route:
                 o.send(ghost)
+        mm = c.match
+        if mm is not None and mm.state == "race":
+            c.prog = s["i"]
+            mm.push_pos()
     elif t == "h" and c.role == "driver":
         out = clean(msg)
         for r in c.room.riders:
@@ -408,6 +440,7 @@ def handle(c, msg):
                                "tm": int(num(msg.get("tm"), 0, 100000, 0)),
                                "f": int(num(msg.get("f"), 0, 1000000, 0))})
             mm.send(mm.ranks())
+            mm.push_pos(True)
         for r in list(room.riders):
             r.send(out)
             r.room = None

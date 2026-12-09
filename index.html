@@ -399,6 +399,18 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   body.touch.inplay .mbar .mrow button, body.touch .mbar button { width: 58px; height: 44px; font-size: 12px; letter-spacing: 0; padding: 0; }
   body.touch .people { bottom: 100px; }
 }
+
+.racepos { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+.racepos .rp { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; background: rgba(23, 13, 31, 0.85); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.racepos .rp img, .racepos .rp .av { width: 100% !important; height: 100% !important; border-radius: 50%; display: block; }
+.racepos .rp i { position: absolute; right: -6px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #170d1f; border: 2px solid #fff; font: 800 12px/16px var(--label); text-align: center; font-style: normal; color: #fff; }
+.racepos .r1 { border-color: #ffd34d; } .racepos .r1 i { background: #ffd34d; color: #2a1a00; border-color: #ffd34d; }
+.racepos .r2 { border-color: #d5dde8; } .racepos .r2 i { background: #d5dde8; color: #111; border-color: #d5dde8; }
+.racepos .r3 { border-color: #e0944a; } .racepos .r3 i { background: #e0944a; color: #2a1200; border-color: #e0944a; }
+.racepos .me { box-shadow: 0 0 0 4px rgba(125, 255, 176, 0.75); }
+.racepos .fin::after { content: '\2713'; position: absolute; left: -4px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #7dffb0; color: #06260f; font: 800 12px/18px var(--label); text-align: center; }
+@media (orientation: portrait) { body.touch .racepos { top: calc(var(--tb) + 190px); transform: none; } body.touch .racepos .rp { width: 38px; height: 38px; } }
+@media (orientation: landscape) { body.touch .racepos { flex-direction: row; right: auto; left: 50%; top: calc(var(--tb) + 76px); transform: translateX(-50%); } }
 </style>
 </head>
 <body>
@@ -460,6 +472,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 <div class="chattoast" id="chatToast" hidden></div>
 <div class="voicenow" id="voiceNow" hidden></div>
 <div class="people" id="people" hidden></div>
+<div class="racepos" id="racepos" hidden></div>
 <button type="button" class="talk" id="talkBtn" hidden aria-label="Hold to talk"><span class="mic">&#127908;</span><small>HOLD TO TALK</small></button>
 <div class="sndpanel" id="sndPanel" hidden>
   <div class="sh"><b>SOUND</b><button type="button" id="sndClose" class="mini" aria-label="Close sound settings">&times;</button></div>
@@ -501,7 +514,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.9: bigger phone buttons that work with the phone held upright, music bar and on-board button. This page is practice mode, alone.</p>
+    <p class="whats">New in v3.0: live race positions (faces 1st, 2nd, 3rd on the right). Bigger phone buttons, music bar and on-board button. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -606,7 +619,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.9';
+  var VERSION = '3.0';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1578,7 +1591,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     document.getElementById('rMiss').textContent = S.missed;
     document.getElementById('rBump').textContent = S.bumps;
     document.getElementById('rBest').textContent = isBest ? 'New best fare for this route!' : 'Best on this route: Rs ' + bests[curRoute];
-    resultEl.classList.toggle('matchres', !!NET.match);
+    resultEl.classList.toggle('matchres', !!NET.match); raceposEl.hidden = true;
     renderRanks();
     showOverlay('result');
     blip(988);
@@ -1860,7 +1873,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   function openLobby(note) {
     if (NET.ok && (mode === 'ride' || mode === 'drive')) wsSend({ t: 'leave' });
     if (NET.ok && NET.match) { wsSend({ t: 'mleave' }); }
-    NET.match = 0; NET.ranks = null; NET.cd = 0; countdownEl.hidden = true; mwaitEl.hidden = true; rankEl.hidden = true;
+    NET.match = 0; NET.ranks = null; NET.pos = []; raceposEl.hidden = true; NET.cd = 0; countdownEl.hidden = true; mwaitEl.hidden = true; rankEl.hidden = true;
     setMode('solo'); clearGhosts();
     showOverlay(null); lobbyEl.hidden = false; phase = 'lobby';
     renderMe(); srvInput.value = savedServer() || defaultServer();
@@ -1942,6 +1955,16 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     var text = 'Come race me in Lokunangi Trip! Tap to join: ' + url;
     try { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {}
   });
+  var raceposEl = document.getElementById('racepos');
+  function renderPos() {
+    var o = NET.pos || [];
+    if (!NET.match || phase !== 'drive' || !o.length) { raceposEl.hidden = true; return; }
+    raceposEl.innerHTML = o.map(function (x, i) {
+      var nm = String(x[1] || '');
+      return '<div class="rp r' + (i + 1) + (x[0] === NET.id ? ' me' : '') + (x[3] ? ' fin' : '') + '">' + avatarHtml({ name: nm, img: famImg(nm) }, 40) + '<i>' + (i + 1) + '</i></div>';
+    }).join('');
+    raceposEl.hidden = false;
+  }
   function renderRanks() {
     var r = NET.ranks;
     if (!NET.match) { rankEl.hidden = true; return; }
@@ -2152,13 +2175,14 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
       case 'hi': NET.id = m.id | 0; break;
       case 'c': onChat(m); break;
       case 'v': talkerSet(m); break;
+      case 'pos': NET.pos = Array.isArray(m.o) ? m.o.slice(0, 8) : []; renderPos(); break;
       case 'mw': if (m.state === 'wait' && (phase === 'lobby' || phase === 'mwait')) renderWait(m); break;
       case 'mres': NET.ranks = m; if (phase === 'done') renderRanks(); else if (phase === 'drive' && NET.match && m.ranks.length) { flash('A PLAYER FINISHED THE RACE'); S.msgT = 3; } break;
       case 'who': NET.people = (m.p || []).slice(0, 60); renderPeople(); updateTalkBtn(); break;
       case 'lobby': if (phase === 'lobby') renderLobby(m); break;
       case 'err': lobbyStatus.textContent = String(m.why || 'Something went wrong.'); if (mode === 'drive') flash(String(m.why || '')); break;
       case 'joined':
-        closeLobby(); mwaitEl.hidden = true; if (m.match) { NET.match = 1; NET.ranks = null; chatPanel.hidden = true; } else NET.match = 0;
+        closeLobby(); mwaitEl.hidden = true; if (m.match) { NET.match = 1; NET.ranks = null; NET.pos = []; chatPanel.hidden = true; } else NET.match = 0;
         if (m.role === 'driver') { var rt = NET.pending >= 0 ? NET.pending : (m.route | 0); NET.pending = -1; startRoute(clamp(rt, 0, ROUTES.length - 1), 'drive'); if (m.match) NET.cd = 4; }
         else { NET.driverName = String(m.driver || 'Driver'); startRide(clamp(m.route | 0, 0, ROUTES.length - 1)); }
         break;
