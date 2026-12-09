@@ -82,6 +82,10 @@ class Client:
         self.window_start = time.monotonic()
         self.count = 0
         self.last_chat = 0.0
+        self.talking = False
+        self.named = False
+        self.vwin = 0.0
+        self.vbytes = 0
 
     def send(self, obj):
         if self.closed:
@@ -97,6 +101,24 @@ class Client:
         try:
             if self.writer.transport.get_write_buffer_size() > 1_000_000:
                 self.close()           # too slow to keep up
+                return
+            self.writer.write(head + data)
+        except Exception:
+            self.close()
+
+    def send_binary(self, data):
+        if self.closed:
+            return
+        n = len(data)
+        if n < 126:
+            head = bytes([0x82, n])
+        elif n < 65536:
+            head = bytes([0x82, 126]) + struct.pack(">H", n)
+        else:
+            head = bytes([0x82, 127]) + struct.pack(">Q", n)
+        try:
+            if self.writer.transport.get_write_buffer_size() > 1_000_000:
+                self.close()
                 return
             self.writer.write(head + data)
         except Exception:
@@ -164,11 +186,21 @@ def leave(c, reason=None):
         room.broadcast_room()
 
 
+def broadcast_who():
+    people = [[o.id, o.name] for o in clients.values() if o.named]
+    msg = {"t": "who", "p": people[:60]}
+    for o in clients.values():
+        if o.named:
+            o.send(msg)
+
+
 def handle(c, msg):
     t = msg.get("t")
     if t == "hello":
         c.name = clean_name(msg.get("name"), "Player")
+        c.named = True
         c.send({"t": "hi", "id": c.id})
+        broadcast_who()
     elif t == "lobby":
         c.send({"t": "lobby", "rooms": [r.info() for r in rooms.values()],
                 "online": len(clients)})
@@ -218,6 +250,15 @@ def handle(c, msg):
             for o in clients.values():
                 if o.room is None:
                     o.send(out)
+    elif t == "ptt":
+        # push to talk: open voice channel, everyone online can hear
+        if not c.named:
+            return
+        c.talking = bool(msg.get("on"))
+        out = {"t": "v", "id": c.id, "from": c.name, "on": 1 if c.talking else 0}
+        for m in clients.values():
+            if m is not c and m.named:
+                m.send(out)
     elif t == "leave":
         leave(c)
         c.send({"t": "left"})
@@ -270,6 +311,22 @@ def handle(c, msg):
         c.send({"t": "left"})
 
 
+def handle_binary(c, data):
+    """Voice: [1] + mu-law audio from a client; passed on as [1, id hi, id lo] + audio."""
+    if not c.talking or len(data) < 3 or len(data) > 4100 or data[0] != 1:
+        return
+    now = time.monotonic()
+    if now - c.vwin > 1:
+        c.vwin, c.vbytes = now, 0
+    c.vbytes += len(data)
+    if c.vbytes > 40000:
+        return              # more than about 2.5 seconds of audio in one second: ignore
+    out = bytes([1, (c.id >> 8) & 255, c.id & 255]) + data[1:]
+    for m in clients.values():
+        if m is not c and m.named:
+            m.send_binary(out)
+
+
 async def read_frames(reader, c):
     buf = b""
     opcode0 = None
@@ -299,6 +356,10 @@ async def read_frames(reader, c):
                 return
             continue
         if op == 10:
+            continue
+        if op == 2:
+            if fin:
+                handle_binary(c, bytes(data))
             continue
         if op in (1, 0):
             if op == 1:
@@ -398,6 +459,12 @@ async def on_connect(reader, writer):
             leave(c, "The driver disconnected.")
             clients.pop(c.id, None)
             c.closed = True
+            if c.talking:
+                c.talking = False
+                for m in clients.values():
+                    m.send({"t": "v", "id": c.id, "from": c.name, "on": 0})
+            if c.named:
+                broadcast_who()
         try:
             writer.close()
         except Exception:

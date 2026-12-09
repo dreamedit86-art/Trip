@@ -240,6 +240,20 @@ body.touch .faces { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 .lobbyname .grow { flex: 1; min-width: 0; }
 .busrow b { display: flex; align-items: center; }
 .riding { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.talk { position: absolute; right: 14px; bottom: 14px; z-index: 40; width: 88px; height: 88px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.7); background: rgba(23, 13, 31, 0.88); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.talk .mic { font-size: 32px; line-height: 1; }
+.talk small { font: 700 11px var(--label); letter-spacing: 0.08em; }
+.talk.on { background: #e6248f; border-color: #fff; box-shadow: 0 0 0 8px rgba(255, 61, 154, 0.35); }
+body.touch .talk { right: auto; left: 12px; bottom: calc(var(--pb) * 1.62 + 34px); }
+body.touch.ride .talk { left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 100px; height: 100px; }
+.people { position: absolute; left: 6px; top: 96px; z-index: 40; display: flex; flex-direction: column; gap: 6px; max-height: calc(100% - 200px); overflow: hidden; pointer-events: none; }
+.people .pp { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); background: rgba(23, 13, 31, 0.8); }
+.people .pp img, .people .pp .av { width: 100% !important; height: 100% !important; border-radius: 50%; display: block; }
+.people .pp.tk { border-color: #ff3d9a; box-shadow: 0 0 0 4px rgba(255, 61, 154, 0.55); transform: scale(1.18); margin: 3px 0; }
+.people .pp.me { border-color: #7dffb0; }
+.people .pm { font: 700 11px var(--label); text-align: center; color: #fff; text-shadow: 0 1px 3px #000; }
+body.touch .people .pp { width: 34px; height: 34px; }
+.voicenow { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; background: rgba(230, 36, 143, 0.9); border: 2px solid #fff; font: 700 14px var(--label); letter-spacing: 0.08em; pointer-events: none; }
 .chatpanel { position: absolute; top: 46px; right: 8px; z-index: 9; width: min(340px, calc(100vw - 16px)); padding: 12px 14px; border-radius: 14px; background: rgba(23, 13, 31, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); }
 .chatpanel .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: var(--display); letter-spacing: 0.06em; }
 .chatlog { height: min(220px, 34vh); overflow: auto; padding: 4px 2px; margin-bottom: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); -webkit-user-select: text; user-select: text; }
@@ -305,6 +319,7 @@ body.touch .busrow { min-height: 56px; }
   <div><b>C</b><span>Change camera</span></div>
   <div><b>R</b><span>Back on the road</span></div>
   <div><b>M</b><span>Sound on / off</span></div>
+  <div><b>V</b><span>Hold to talk (online)</span></div>
   <div><b>Esc</b><span>Routes / pause</span></div>
   <div><b>P / N / B</b><span>Radio play, next, back</span></div>
   <div class="radio" id="radio">
@@ -331,11 +346,15 @@ body.touch .busrow { min-height: 56px; }
   <div class="chatrow"><input id="chatIn" type="text" maxlength="120" autocomplete="off" placeholder="Type a message"><button type="button" class="btn" id="chatSend">Send</button></div>
 </div>
 <div class="chattoast" id="chatToast" hidden></div>
+<div class="voicenow" id="voiceNow" hidden></div>
+<div class="people" id="people" hidden></div>
+<button type="button" class="talk" id="talkBtn" hidden aria-label="Hold to talk"><span class="mic">&#127908;</span><small>HOLD TO TALK</small></button>
 <div class="sndpanel" id="sndPanel" hidden>
   <div class="sh"><b>SOUND</b><button type="button" id="sndClose" class="mini" aria-label="Close sound settings">&times;</button></div>
   <label><span>Engine</span><input type="range" id="sndEng" min="0" max="100" step="5"><em id="sndEngV"></em></label>
   <label><span>Horn</span><input type="range" id="sndHorn" min="0" max="100" step="5"><em id="sndHornV"></em></label>
   <label><span>Music</span><input type="range" id="sndMusic" min="0" max="100" step="5"><em id="sndMusicV"></em></label>
+  <label><span>Voices</span><input type="range" id="sndVoice" min="0" max="100" step="5"><em id="sndVoiceV"></em></label>
   <button type="button" id="sndMute" class="btn alt">Mute everything</button>
 </div>
 <div class="hud ob" id="ob">
@@ -366,7 +385,7 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.3: chat with the other players, and your own songs play first. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.5: talk to everybody online, not only your bus (hold the TALK button or the V key), and see who is online. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -450,7 +469,7 @@ body.touch .busrow { min-height: 56px; }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.3';
+  var VERSION = '2.5';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1314,9 +1333,9 @@ body.touch .busrow { min-height: 56px; }
 
   /* ---------- sound ---------- */
   var AC = null, master = null, eng = null, hornG = null, hornOn = false, muted = false, audioTick = 0;
-  var SND = { engine: 0.5, horn: 1, music: 0.5 };
-  try { var sj = JSON.parse(localStorage.getItem('nangiSnd') || 'null'); if (sj) { ['engine', 'horn', 'music'].forEach(function (k) { if (typeof sj[k] === 'number' && sj[k] >= 0 && sj[k] <= 1) SND[k] = sj[k]; }); if (sj.muted === true) muted = true; } } catch (e) {}
-  function saveSnd() { try { localStorage.setItem('nangiSnd', JSON.stringify({ engine: SND.engine, horn: SND.horn, music: SND.music, muted: muted })); } catch (e) {} }
+  var SND = { engine: 0.5, horn: 1, music: 0.5, voice: 1 };
+  try { var sj = JSON.parse(localStorage.getItem('nangiSnd') || 'null'); if (sj) { ['engine', 'horn', 'music', 'voice'].forEach(function (k) { if (typeof sj[k] === 'number' && sj[k] >= 0 && sj[k] <= 1) SND[k] = sj[k]; }); if (sj.muted === true) muted = true; } } catch (e) {}
+  function saveSnd() { try { localStorage.setItem('nangiSnd', JSON.stringify({ engine: SND.engine, horn: SND.horn, music: SND.music, voice: SND.voice, muted: muted })); } catch (e) {} }
   var chipHorn = document.getElementById('chipHorn');
   function initAudio() {
     if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
@@ -1613,7 +1632,7 @@ body.touch .busrow { min-height: 56px; }
     if (radioOn) startMusic(); else showTitle();
   }
   function setVol(d) { setMusicVol(clamp(radioVol + d, 0, 1)); flash('RADIO VOLUME ' + Math.round(radioVol * 100)); }
-  function setMusicVol(v) { radioVol = v; SND.music = v; if (musicGain) musicGain.gain.value = v; saveSnd(); syncSnd(); }
+  function setMusicVol(v) { radioVol = v; SND.music = v; if (musicGain) musicGain.gain.value = v; saveSnd(); syncSnd(); if (typeof duckMusic === 'function') duckMusic(); }
   function addSongs(files) {
     var first = tracks.length;
     Array.prototype.forEach.call(files, function (f) { tracks.push({ title: f.name.replace(/\.[^.]+$/, ''), file: f }); });
@@ -1643,7 +1662,7 @@ body.touch .busrow { min-height: 56px; }
   var NET = { ws: null, ok: false, id: 0, riders: [], ghosts: {}, target: null, tAt: 0, first: true, pending: -1, sAcc: 0, hAcc: 0, lobbyTimer: 0, driverName: '', leaveArm: -10 };
   var lobbyEl = document.getElementById('lobby'), lobbyStatus = document.getElementById('lobbyStatus'), lobbyBuses = document.getElementById('lobbyBuses'),
       lobbyRoutes = document.getElementById('lobbyRoutes'), meFace = document.getElementById('meFace'), srvInput = document.getElementById('srvInput'), lobbyOnline = document.getElementById('lobbyOnline');
-  function setMode(m) { mode = m; document.body.classList.toggle('ride', m === 'ride'); if (m !== 'ride' && m !== 'drive') NET.riders = []; renderDriver(); }
+  function setMode(m) { mode = m; document.body.classList.toggle('ride', m === 'ride'); if (m !== 'ride' && m !== 'drive') { NET.riders = []; } renderDriver(); updateTalkBtn(); }
   function wsSend(o) { try { if (NET.ws && NET.ws.readyState === 1) NET.ws.send(JSON.stringify(o)); } catch (e) {} }
   function savedServer() { try { return localStorage.getItem('nangiServer') || ''; } catch (e) { return ''; } }
   function defaultServer() {
@@ -1672,7 +1691,8 @@ body.touch .busrow { min-height: 56px; }
     }
     try { ws = new WebSocket(url); } catch (e) { fail(); return; }
     ws.onopen = function () { settled = true; NET.ws = ws; NET.ok = true; updateChatBtn(); lobbyStatus.textContent = ''; wsSend({ t: 'hello', name: crew.driver.name }); cb(true); };
-    ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.t) netMsg(m); };
+    try { ws.binaryType = 'arraybuffer'; } catch (e) {}
+    ws.onmessage = function (e) { if (typeof e.data !== 'string') { voiceIn(e.data); return; } var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.t) netMsg(m); };
     ws.onerror = fail;
     ws.onclose = function () { var was = NET.ok && NET.ws === ws; if (!settled) { fail(); return; } if (NET.ws === ws) { NET.ok = false; NET.ws = null; } updateChatBtn(); if (was) netDropped(); };
   }
@@ -1741,10 +1761,128 @@ body.touch .busrow { min-height: 56px; }
   document.getElementById('changeMe').addEventListener('click', function () { closeLobby(); openWho(); });
   document.getElementById('lobbyRetry').addEventListener('click', function () { if (NET.ws) { try { NET.ws.close(); } catch (e) {} } NET.ok = false; NET.ws = null; openLobby(); });
 
+  /* ---------- push to talk ---------- */
+  var VOICE = { stream: null, src: null, proc: null, sink: null, ready: false, talking: false, want: false, out: [], accum: 0, cnt: 0, phase: 0, talkers: {}, queue: {}, lastIn: {} };
+  var peopleEl = document.getElementById('people');
+  NET.people = NET.people || [];
+  var voiceGain = null, talkBtn = document.getElementById('talkBtn'), voiceNow = document.getElementById('voiceNow');
+  function ulawEnc(x) {
+    var s = Math.max(-1, Math.min(1, x)) * 32767 | 0, sign = (s >> 8) & 0x80;
+    if (sign) s = -s;
+    if (s > 32635) s = 32635;
+    s += 0x84;
+    var exp = 7;
+    for (var m = 0x4000; (s & m) === 0 && exp > 0; m >>= 1) exp--;
+    return (~(sign | (exp << 4) | ((s >> (exp + 3)) & 0x0F))) & 0xFF;
+  }
+  function ulawDec(u) {
+    u = ~u & 0xFF;
+    var sign = u & 0x80, exp = (u >> 4) & 7, mant = u & 15, v = (((mant << 3) + 0x84) << exp) - 0x84;
+    return (sign ? -v : v) / 32768;
+  }
+  function inRoom() { return !!NET.ok; }
+  function updateTalkBtn() { talkBtn.hidden = !inRoom(); peopleEl.hidden = !inRoom() || !NET.people || NET.people.length < 2; if (!inRoom()) { talkStop(); talkBtn.classList.remove('on'); micRelease(); NET.people = []; VOICE.talkers = {}; renderPeople(); } }
+  function micRelease() {
+    talkStop();
+    try { if (VOICE.proc) { VOICE.proc.onaudioprocess = null; VOICE.proc.disconnect(); } if (VOICE.src) VOICE.src.disconnect(); } catch (e) {}
+    try { if (VOICE.stream) VOICE.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    VOICE.stream = VOICE.src = VOICE.proc = VOICE.sink = null; VOICE.ready = false;
+  }
+  function micOpen(cb) {
+    if (VOICE.ready) { cb(true); return; }
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { flash('MICROPHONE NEEDS THE SECURE GAME LINK (HTTPS)'); S.msgT = 4; cb(false); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
+      initAudio();
+      if (!AC || !AC.createScriptProcessor) { st.getTracks().forEach(function (t) { t.stop(); }); flash('THIS BROWSER CANNOT SEND VOICE'); cb(false); return; }
+      VOICE.stream = st; VOICE.src = AC.createMediaStreamSource(st);
+      VOICE.proc = AC.createScriptProcessor(2048, 1, 1); VOICE.proc.onaudioprocess = onMic;
+      VOICE.sink = AC.createGain(); VOICE.sink.gain.value = 0;
+      VOICE.src.connect(VOICE.proc); VOICE.proc.connect(VOICE.sink); VOICE.sink.connect(AC.destination);
+      VOICE.ready = true; setMicOn(false); cb(true);
+    }).catch(function () { flash('MICROPHONE NOT ALLOWED. CHECK YOUR BROWSER SETTINGS'); S.msgT = 4; cb(false); });
+  }
+  function setMicOn(on) { try { if (VOICE.stream) VOICE.stream.getTracks().forEach(function (t) { t.enabled = on; }); } catch (e) {} }
+  function sendVoice() {
+    var n = VOICE.out.length;
+    if (!n || !NET.ws || NET.ws.readyState !== 1) { VOICE.out = []; return; }
+    var u8 = new Uint8Array(1 + n); u8[0] = 1;
+    for (var i = 0; i < n; i++) u8[1 + i] = ulawEnc(VOICE.out[i]);
+    VOICE.out = [];
+    try { NET.ws.send(u8.buffer); } catch (e) {}
+  }
+  function onMic(e) {
+    if (!VOICE.talking) return;
+    var data = e.inputBuffer.getChannelData(0), r = AC.sampleRate / 16000;
+    for (var i = 0; i < data.length; i++) {
+      VOICE.accum += data[i]; VOICE.cnt++; VOICE.phase += 1;
+      if (VOICE.phase >= r) { VOICE.phase -= r; VOICE.out.push(VOICE.accum / VOICE.cnt); VOICE.accum = 0; VOICE.cnt = 0; if (VOICE.out.length >= 1600) sendVoice(); }
+    }
+  }
+  function talkStart() {
+    VOICE.want = true;
+    if (!inRoom() || VOICE.talking) return;
+    micOpen(function (ok) {
+      if (!ok || !VOICE.want || VOICE.talking || !inRoom()) return;
+      VOICE.talking = true; VOICE.out = []; VOICE.accum = VOICE.cnt = VOICE.phase = 0;
+      setMicOn(true); talkBtn.classList.add('on'); wsSend({ t: 'ptt', on: 1 }); duckMusic(); renderPeople();
+    });
+  }
+  function talkStop() {
+    VOICE.want = false;
+    if (!VOICE.talking) { talkBtn.classList.remove('on'); return; }
+    sendVoice(); VOICE.talking = false; setMicOn(false);
+    talkBtn.classList.remove('on'); wsSend({ t: 'ptt', on: 0 }); duckMusic(); renderPeople();
+  }
+  function voiceIn(buf) {
+    try {
+      var u8 = new Uint8Array(buf);
+      if (u8.length < 5 || u8.length > 4200 || u8[0] !== 1) return;
+      initAudio(); if (!AC || !master) return;
+      var id = (u8[1] << 8) | u8[2], n = u8.length - 3;
+      if (!voiceGain) { voiceGain = AC.createGain(); voiceGain.gain.value = SND.voice; voiceGain.connect(master); }
+      var ab = AC.createBuffer(1, n, 16000), ch = ab.getChannelData(0);
+      for (var i = 0; i < n; i++) ch[i] = ulawDec(u8[3 + i]);
+      var src = AC.createBufferSource(); src.buffer = ab; src.connect(voiceGain);
+      var q = VOICE.queue[id] || (VOICE.queue[id] = { next: 0 }), now = AC.currentTime;
+      if (q.next < now + 0.1 || q.next > now + 0.8) q.next = now + 0.12;
+      src.start(q.next); q.next += n / 16000;
+      VOICE.lastIn[id] = tAll;
+    } catch (e) {}
+  }
+  function talkerSet(m) {
+    var id = m.id | 0;
+    if (m.on) { VOICE.talkers[id] = String(m.from || ''); VOICE.lastIn[id] = tAll; } else { delete VOICE.talkers[id]; delete VOICE.queue[id]; }
+    renderTalkers();
+  }
+  function renderTalkers() {
+    voiceNow.hidden = true;
+    renderPeople(); duckMusic();
+  }
+  function renderPeople() {
+    var list = NET.people || [], me = NET.id, html = '', shown = 0;
+    list.forEach(function (p) {
+      if (shown >= 14) return;
+      var nm = String(p[1] || ''), tk = VOICE.talkers[p[0]] !== undefined || (p[0] === me && VOICE.talking);
+      html += '<div class="pp' + (tk ? ' tk' : '') + (p[0] === me ? ' me' : '') + '">' + avatarHtml({ name: nm, img: famImg(nm) }, 34) + '</div>'; shown++;
+    });
+    if (list.length > shown) html += '<div class="pm">+' + (list.length - shown) + '</div>';
+    peopleEl.innerHTML = html;
+    peopleEl.hidden = !(NET.ok && list.length >= 2);
+  }
+  function duckMusic() { if (musicGain && AC) musicGain.gain.setTargetAtTime(radioVol * ((VOICE.talking || Object.keys(VOICE.talkers).length) ? 0.3 : 1), AC.currentTime, 0.1); }
+  function talkersCheck() {
+    var changed = false;
+    for (var k in VOICE.talkers) if (tAll - (VOICE.lastIn[k] || 0) > 2.5) { delete VOICE.talkers[k]; changed = true; }
+    if (changed) renderTalkers();
+  }
+  talkBtn.addEventListener('pointerdown', function (e) { if (e.preventDefault) e.preventDefault(); try { talkBtn.setPointerCapture(e.pointerId); } catch (x) {} initAudio(); talkStart(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { talkBtn.addEventListener(ev, function (e) { if (e && e.preventDefault) e.preventDefault(); talkStop(); }); });
+  talkBtn.addEventListener('contextmenu', function (e) { if (e.preventDefault) e.preventDefault(); });
+
   /* ---------- chat ---------- */
   var chatPanel = document.getElementById('chatPanel'), chatLog = document.getElementById('chatLog'), chatIn = document.getElementById('chatIn'), chatToast = document.getElementById('chatToast'), chatTop = document.getElementById('chatTop'), chatToastT = 0;
   var chatCount = 0;
-  function updateChatBtn() { chatTop.hidden = !NET.ok; if (!NET.ok) chatPanel.hidden = true; }
+  function updateChatBtn() { chatTop.hidden = !NET.ok; if (!NET.ok) chatPanel.hidden = true; updateTalkBtn(); }
   ['\u{1F44B}', '\u{1F602}', '\u{1F44D}', '❤️', '\u{1F68C}', '\u{1F3B6}', '\u{1F389}'].forEach(function (em) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = em; b.setAttribute('aria-label', 'Send ' + em);
     b.addEventListener('click', function () { sendChat(em); });
@@ -1794,6 +1932,8 @@ body.touch .busrow { min-height: 56px; }
     switch (m.t) {
       case 'hi': NET.id = m.id | 0; break;
       case 'c': onChat(m); break;
+      case 'v': talkerSet(m); break;
+      case 'who': NET.people = (m.p || []).slice(0, 60); renderPeople(); updateTalkBtn(); break;
       case 'lobby': if (phase === 'lobby') renderLobby(m); break;
       case 'err': lobbyStatus.textContent = String(m.why || 'Something went wrong.'); if (mode === 'drive') flash(String(m.why || '')); break;
       case 'joined':
@@ -1936,9 +2076,9 @@ body.touch .busrow { min-height: 56px; }
   }
 
   /* ---------- sound panel ---------- */
-  var sndPanel = document.getElementById('sndPanel'), sndEng = document.getElementById('sndEng'), sndHorn = document.getElementById('sndHorn'), sndMusic = document.getElementById('sndMusic'), sndMute = document.getElementById('sndMute');
+  var sndPanel = document.getElementById('sndPanel'), sndEng = document.getElementById('sndEng'), sndHorn = document.getElementById('sndHorn'), sndMusic = document.getElementById('sndMusic'), sndMute = document.getElementById('sndMute'), sndVoice = document.getElementById('sndVoice');
   function syncSnd() {
-    sndEng.value = Math.round(SND.engine * 100); sndHorn.value = Math.round(SND.horn * 100); sndMusic.value = Math.round(radioVol * 100);
+    sndEng.value = Math.round(SND.engine * 100); sndHorn.value = Math.round(SND.horn * 100); sndMusic.value = Math.round(radioVol * 100); sndVoice.value = Math.round(SND.voice * 100); document.getElementById('sndVoiceV').textContent = Math.round(SND.voice * 100);
     document.getElementById('sndEngV').textContent = Math.round(SND.engine * 100); document.getElementById('sndHornV').textContent = Math.round(SND.horn * 100); document.getElementById('sndMusicV').textContent = Math.round(radioVol * 100);
     sndMute.textContent = muted ? 'Sound is OFF. Tap to turn on' : 'Mute everything';
   }
@@ -1950,6 +2090,7 @@ body.touch .busrow { min-height: 56px; }
   sliderBind(sndEng, function (v) { SND.engine = v; saveSnd(); syncSnd(); });
   sliderBind(sndHorn, function (v) { SND.horn = v; saveSnd(); syncSnd(); });
   sliderBind(sndMusic, function (v) { setMusicVol(v); });
+  sliderBind(sndVoice, function (v) { SND.voice = v; if (voiceGain) voiceGain.gain.value = v; saveSnd(); syncSnd(); });
   sndMute.addEventListener('click', function () { toggleMute(); if (sndMute.blur) sndMute.blur(); });
   document.getElementById('sndTop').addEventListener('click', function (e) { initAudio(); sndPanel.hidden = !sndPanel.hidden; syncSnd(); if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
   document.getElementById('sndClose').addEventListener('click', function () { sndPanel.hidden = true; });
@@ -2011,6 +2152,7 @@ body.touch .busrow { min-height: 56px; }
     keys[code] = on;
     if (on && !was) onEdge(code);
     if (code === 'KeyH') setHorn(on);
+    if (code === 'KeyV') { if (on) talkStart(); else talkStop(); }
   }
   function typing(e) { var t = e.target; return !!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')); }
   window.addEventListener('keydown', function (e) {
@@ -2417,6 +2559,7 @@ body.touch .busrow { min-height: 56px; }
     if (phase === 'drive') { step(dt); stopsStep(dt); trafficStep(dt); if (mode === 'drive') netDriverTick(dt); }
     else if (phase === 'ride') ridersStep(dt);
     if (phase === 'drive' || phase === 'ride') ghostsStep(dt);
+    talkersCheck();
     if (chatToastT > 0) { chatToastT -= dt; if (chatToastT <= 0) chatToast.hidden = true; }
     visuals(dt); audio(dt); hud(dt);
     renderer.render(scene, camera);
