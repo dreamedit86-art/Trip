@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ලොකු නන්ගිගේ ට්‍රිප් එක</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +21,7 @@
   --sinhala: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", sans-serif;
   color-scheme: dark;
 }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0;
@@ -311,6 +317,7 @@ body.touch .topbtns { top: 4px; right: max(8px, env(safe-area-inset-right, 0px))
 body.touch .topbtns .menutop { min-height: 46px; min-width: 56px; padding: 6px 18px; font-size: 16px; border-width: 2px; background: rgba(23, 13, 31, 0.8); }
 body.touch .topbtns .menutop.touchonly { display: inline-block; }
 body.touch #musicTop, body.touch #nextTop { display: none; }
+body.touch:not(.inplay) #obTop { display: none !important; }
 body.touch .tl { top: calc(var(--tb) + 8px); }
 body.touch .tr, body.touch .bc { top: calc(var(--tb) + 8px); }
 body.touch .bc { right: max(12px, env(safe-area-inset-right, 0px)); }
@@ -337,12 +344,64 @@ body.touch .talk small { font-size: 12px; }
 body.touch .people { flex-direction: row; left: 50%; top: auto; bottom: 118px; transform: translateX(-50%); max-height: none; }
 body.touch .people .pp { width: 40px; height: 40px; }
 body.touch .chatpanel { top: calc(var(--tb) + 6px); }
+
+/* ---------- phone held upright (portrait), v2.9 ---------- */
 @media (orientation: portrait) {
-  body.touch #rotate { display: flex; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center; text-align: center; padding: 30px; background: #170d1f; color: #fff; font: 800 28px var(--display); }
-  #rotate .rbig { font-size: 90px; color: var(--pink); }
-  #rotate small { display: block; margin-top: 12px; font: 500 16px var(--label); color: var(--dim); }
+  body.touch { --tb: 44px; --pb: min(21.5vw, 100px); --padB: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  body.touch .brand { height: var(--tb); font-size: 17px; padding-left: 58px; }
+  body.touch .topbtns { top: calc(var(--tb) + 4px); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); gap: 6px; }
+  body.touch .topbtns .menutop { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 6px 2px; font-size: 14px; letter-spacing: 0.03em; text-align: center; }
+  body.touch .tl { top: calc(var(--tb) + 60px); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); padding: 8px 12px; }
+  body.touch .stats { grid-template-columns: repeat(3, 1fr); gap: 2px 10px; margin-bottom: 0; }
+  body.touch .stats .v { font-size: 19px; }
+  body.touch .tc { top: calc(var(--tb) + 168px); width: 92vw; max-width: none; }
+  body.touch .pad.l { left: max(8px, env(safe-area-inset-left, 0px)); bottom: var(--padB); width: calc(var(--pb) * 2 + 8px); }
+  body.touch .pad.r { right: max(8px, env(safe-area-inset-right, 0px)); bottom: var(--padB); width: calc(var(--pb) * 2 + 8px); }
+  body.touch .pad button { height: calc(var(--pb) * 1.15); min-width: 0; padding: 0; }
+  body.touch .pad .gears button { font-size: 14px; }
+  body.touch .pad .gas, body.touch .pad .brk { font-size: 17px; letter-spacing: 0.02em; }
+  body.touch .pad .horn { height: calc(var(--pb) * 0.7); font-size: 26px; }
+  body.touch .pad .gears button { height: calc(var(--pb) * 0.72); font-size: 16px; }
+  body.touch .pad .gas, body.touch .pad .brk { height: calc(var(--pb) * 1.7); font-size: 24px; }
+  body.touch .bc { top: auto; bottom: calc(var(--padB) + var(--pb) * 2.42 + 16px); left: auto; right: max(8px, env(safe-area-inset-right, 0px)); transform: none; min-width: 0; width: calc(var(--pb) * 2 + 8px); padding: 6px 8px; }
+  body.touch .dash { gap: 12px; margin-bottom: 4px; }
+  body.touch .gear { font-size: 38px; }
+  body.touch .spd { font-size: 34px; }
+  body.touch.inplay .mbar { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 82px); align-items: flex-start; max-width: calc(var(--pb) * 2 + 8px); }
+  .mbar button { width: calc((var(--pb) * 2 + 8px - 20px) / 3); height: 50px; font-size: 12px; letter-spacing: 0; padding: 0; }
+  body.touch .talk, body.touch.ride .talk { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 14px); width: calc(var(--pb) * 2 + 8px); height: 60px; border-radius: 30px; flex-direction: row; gap: 8px; }
+  body.touch .talk .mic { font-size: 28px; }
+  body.touch .talk small { font-size: 14px; }
+  body.touch .people { left: max(8px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 150px); }
+  body.touch .ob.open { top: calc(var(--tb) + 60px); width: min(420px, 92vw); }
+  body.touch .overlay { top: calc(var(--tb) + 58px); padding-bottom: calc(var(--padB) + 84px); align-items: flex-start; }
+  body.touch:not(.inplay) .talk { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; bottom: var(--padB); height: 62px; }
+  body.touch:not(.inplay) .people { bottom: calc(var(--padB) + 72px); left: 50%; transform: translateX(-50%); }
+  body.touch .card { margin: 0 auto; }
+  body.touch .chatpanel { top: calc(var(--tb) + 60px); }
+}
+
+@media (orientation: landscape) {
+  body.touch { --tb: 46px; --pb: clamp(60px, min(15vw, 24vh), 96px); }
+  body.touch .brand { height: var(--tb); }
+  body.touch .topbtns .menutop { min-height: 40px; min-width: 0; padding: 4px 12px; font-size: 14px; }
+  body.touch .pad button { min-width: 0; padding: 0; }
+  body.touch .pad .gears button { font-size: 13px; }
+  body.touch .pad .gas, body.touch .pad .brk { font-size: 18px; }
+  body.touch .stats { gap: 2px 12px; }
+  body.touch .stats .v { font-size: 16px; }
+  body.touch .stats .k { font-size: 11px; }
+  body.touch .tl { padding: 6px 10px; }
+  body.touch .bar, body.touch .rpmrow { display: none; }
+  body.touch .gear { font-size: 38px; }
+  body.touch .spd { font-size: 34px; }
+  body.touch .talk, body.touch.ride .talk { width: 76px; height: 76px; }
+  body.touch.inplay .mbar .mrow button, body.touch .mbar button { width: 58px; height: 44px; font-size: 12px; letter-spacing: 0; padding: 0; }
+  body.touch .people { bottom: 100px; }
 }
 </style>
+</head>
+<body>
 
 <div id="stage"></div>
 <div id="loading"><div class="ld"><div class="name">ලොකු නන්ගිගේ ට්‍රිප් එක</div><div class="sub">Loading the road...</div></div></div>
@@ -414,7 +473,6 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   <div class="mrow"><button type="button" id="mPrev" aria-label="Previous song">BACK</button><button type="button" id="mPlay" aria-label="Play or pause">PLAY</button><button type="button" id="mNext" aria-label="Next song">NEXT</button></div>
   <div class="mtitle" id="mTitle">Radio</div>
 </div>
-<div id="rotate"><div><div class="rbig">&#8635;</div>Turn your phone sideways<small>The game works best when the phone is horizontal.</small></div></div>
 <div class="hud ob" id="ob">
   <div class="drv" id="drv"></div>
   <div class="oh"><b id="obCount">ON BOARD 0/50</b><span id="obRate">&#9733; --</span></div>
@@ -443,7 +501,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.8: bigger phone buttons, music bar and on-board button. Hold your phone sideways. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.9: bigger phone buttons that work with the phone held upright, music bar and on-board button. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -548,7 +606,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.8';
+  var VERSION = '2.9';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -2349,7 +2407,6 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   document.getElementById('mPrev').addEventListener('click', function () { initAudio(); radioStarted = true; if (!radioOn) startMusic(); else nextTrack(-1); });
   document.getElementById('obTop').addEventListener('click', function (e) { obEl.classList.toggle('open'); if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
   obEl.addEventListener('click', function () { obEl.classList.remove('open'); });
-  try { document.body.addEventListener('click', function () { try { if (screen.orientation && screen.orientation.lock && document.body.classList.contains('touch')) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }, { once: true }); } catch (e) {}
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 820;
   if (isTouch) document.body.classList.add('touch');
   Array.prototype.forEach.call(document.querySelectorAll('.pad button'), function (b) {
@@ -2745,3 +2802,5 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   requestAnimationFrame(frame);
 })();
 </script>
+</body>
+</html>
