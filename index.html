@@ -253,6 +253,8 @@ body.touch.ride .talk { left: 50%; transform: translateX(-50%); bottom: calc(20p
 .mwrow { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); }
 .mwrow .dot { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #fff; margin-left: auto; }
 .mwrow .host { font: 700 12px var(--label); letter-spacing: 0.08em; color: #ffe66d; }
+.ranks[hidden] { display: none; }
+.matchres .res, .matchres .bestline { display: none; }
 .ranks { display: grid; gap: 6px; margin: 10px 0; }
 .ranks .mwrow b { font: 800 20px var(--label); min-width: 1.4em; }
 .ranks .mwrow span.t { margin-left: auto; font: 700 16px var(--label); }
@@ -300,6 +302,46 @@ body.touch .sndpanel input[type=range] { height: 44px; }
 body.ride .pad { display: none !important; }
 body.touch .busrow { min-height: 56px; }
 .bestline { margin: 14px 0 0; color: #ffe66d; font-weight: 700; letter-spacing: 0.06em; }
+
+/* ---------- phone (touch) layout, v2.8 ---------- */
+.touchonly, .mbar, #rotate { display: none; }
+body.touch { --tb: 54px; }
+body.touch .brand { height: var(--tb); font-size: 19px; }
+body.touch .topbtns { top: 4px; right: max(8px, env(safe-area-inset-right, 0px)); gap: 8px; }
+body.touch .topbtns .menutop { min-height: 46px; min-width: 56px; padding: 6px 18px; font-size: 16px; border-width: 2px; background: rgba(23, 13, 31, 0.8); }
+body.touch .topbtns .menutop.touchonly { display: inline-block; }
+body.touch #musicTop, body.touch #nextTop { display: none; }
+body.touch .tl { top: calc(var(--tb) + 8px); }
+body.touch .tr, body.touch .bc { top: calc(var(--tb) + 8px); }
+body.touch .bc { right: max(12px, env(safe-area-inset-right, 0px)); }
+body.touch #mm, body.touch .rpmrow { display: none; }
+body.touch .stats .v { font-size: 20px; }
+body.touch .stats .k { font-size: 13px; }
+body.touch.inplay .mbar { display: flex; position: absolute; top: calc(var(--tb) + 8px); left: 50%; transform: translateX(-50%); z-index: 7; flex-direction: column; align-items: center; gap: 4px; max-width: 46vw; }
+.mbar .mrow { display: flex; gap: 8px; }
+.mbar button { width: 76px; height: 52px; letter-spacing: 0.06em; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.7); background: rgba(23, 13, 31, 0.85); color: #fff; font: 700 18px var(--label); touch-action: manipulation; cursor: pointer; }
+.mbar button:active { background: var(--pink); }
+.mbar .mtitle { max-width: 100%; padding: 2px 10px; border-radius: 999px; background: rgba(23, 13, 31, 0.7); font: 700 13px var(--label); letter-spacing: 0.04em; color: #ffe66d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.touch .tc { top: calc(var(--tb) + 96px); bottom: auto; left: 50%; width: 44vw; max-width: 340px; }
+body.touch .chip { white-space: normal; text-align: center; font-size: 16px; }
+body.touch .ob.open { display: block; position: absolute; top: calc(var(--tb) + 8px); bottom: auto; left: 50%; transform: translateX(-50%); width: min(400px, 60vw); max-height: calc(100% - var(--tb) - 24px); overflow: auto; z-index: 9; pointer-events: auto; padding: 14px 16px; background: rgba(23, 13, 31, 0.95); }
+body.touch .ob .r { font-size: 20px; padding: 4px 0; }
+body.touch .ob .oh { font-size: 20px; }
+body.touch .ob p { font-size: 16px; }
+body.touch .pad .gears button { font-size: 17px; height: calc(var(--pb) * 0.7); }
+body.touch .pad .horn { font-size: 24px; }
+body.touch .pad button small { font-size: 15px; }
+body.touch .talk, body.touch.ride .talk { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 92px; height: 92px; }
+body.touch .talk .mic { font-size: 34px; }
+body.touch .talk small { font-size: 12px; }
+body.touch .people { flex-direction: row; left: 50%; top: auto; bottom: 118px; transform: translateX(-50%); max-height: none; }
+body.touch .people .pp { width: 40px; height: 40px; }
+body.touch .chatpanel { top: calc(var(--tb) + 6px); }
+@media (orientation: portrait) {
+  body.touch #rotate { display: flex; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center; text-align: center; padding: 30px; background: #170d1f; color: #fff; font: 800 28px var(--display); }
+  #rotate .rbig { font-size: 90px; color: var(--pink); }
+  #rotate small { display: block; margin-top: 12px; font: 500 16px var(--label); color: var(--dim); }
+}
 </style>
 
 <div id="stage"></div>
@@ -348,7 +390,7 @@ body.touch .busrow { min-height: 56px; }
 </div>
 
 <div class="brand">ලොකු නන්ගිගේ ට්‍රිප් එක<span class="ver" id="ver"></span></div>
-<div class="topbtns"><button type="button" id="chatTop" class="menutop" tabindex="-1" aria-label="Chat" hidden>CHAT</button><button type="button" id="sndTop" class="menutop" tabindex="-1" aria-label="Sound settings">SOUND</button><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
+<div class="topbtns"><button type="button" id="obTop" class="menutop touchonly" tabindex="-1" aria-label="People on board">ON BOARD</button><button type="button" id="chatTop" class="menutop" tabindex="-1" aria-label="Chat" hidden>CHAT</button><button type="button" id="sndTop" class="menutop" tabindex="-1" aria-label="Sound settings">SOUND</button><button type="button" id="musicTop" class="menutop" tabindex="-1" aria-label="Music play or pause">&#9835;</button><button type="button" id="nextTop" class="menutop" tabindex="-1" aria-label="Next song">&raquo;</button><button type="button" id="menuTop" class="menutop" tabindex="-1">ROUTES</button></div>
 
 <div class="chatpanel" id="chatPanel" hidden>
   <div class="sh"><b>CHAT</b><button type="button" id="chatClose" class="mini" aria-label="Close chat">&times;</button></div>
@@ -368,6 +410,11 @@ body.touch .busrow { min-height: 56px; }
   <label><span>Voices</span><input type="range" id="sndVoice" min="0" max="100" step="5"><em id="sndVoiceV"></em></label>
   <button type="button" id="sndMute" class="btn alt">Mute everything</button>
 </div>
+<div class="mbar" id="mbar">
+  <div class="mrow"><button type="button" id="mPrev" aria-label="Previous song">BACK</button><button type="button" id="mPlay" aria-label="Play or pause">PLAY</button><button type="button" id="mNext" aria-label="Next song">NEXT</button></div>
+  <div class="mtitle" id="mTitle">Radio</div>
+</div>
+<div id="rotate"><div><div class="rbig">&#8635;</div>Turn your phone sideways<small>The game works best when the phone is horizontal.</small></div></div>
 <div class="hud ob" id="ob">
   <div class="drv" id="drv"></div>
   <div class="oh"><b id="obCount">ON BOARD 0/50</b><span id="obRate">&#9733; --</span></div>
@@ -396,7 +443,7 @@ body.touch .busrow { min-height: 56px; }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v2.6: race matches with friends (invite on WhatsApp) and bus colors. This page is practice mode, alone.</p>
+    <p class="whats">New in v2.8: bigger phone buttons, music bar and on-board button. Hold your phone sideways. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -408,6 +455,7 @@ body.touch .busrow { min-height: 56px; }
   <div class="card">
     <div class="kicker">Trip complete</div>
     <h1 class="big sm" id="rName">--</h1>
+    <div class="ranks" id="rRank" hidden></div>
     <div class="res">
       <div><span class="k">Driver</span><span class="v" id="rDrv">--</span></div>
       <div><span class="k">Time</span><span class="v" id="rTime">--</span></div>
@@ -418,7 +466,6 @@ body.touch .busrow { min-height: 56px; }
       <div><span class="k">Missed stops</span><span class="v" id="rMiss">--</span></div>
       <div><span class="k">Bumps</span><span class="v" id="rBump">--</span></div>
     </div>
-    <div class="ranks" id="rRank" hidden></div>
     <p class="bestline" id="rBest"></p>
     <div class="foot"><button type="button" class="btn" id="againBtn">Drive again</button><button type="button" class="btn alt" id="menuBtn">Choose route</button></div>
   </div>
@@ -501,7 +548,7 @@ body.touch .busrow { min-height: 56px; }
 <script>
 (function () {
   'use strict';
-  var VERSION = '2.6';
+  var VERSION = '2.8';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1473,6 +1520,7 @@ body.touch .busrow { min-height: 56px; }
     document.getElementById('rMiss').textContent = S.missed;
     document.getElementById('rBump').textContent = S.bumps;
     document.getElementById('rBest').textContent = isBest ? 'New best fare for this route!' : 'Best on this route: Rs ' + bests[curRoute];
+    resultEl.classList.toggle('matchres', !!NET.match);
     renderRanks();
     showOverlay('result');
     blip(988);
@@ -1605,6 +1653,7 @@ body.touch .busrow { min-height: 56px; }
     var tr = tracks[trackIdx];
     rTitle.textContent = (radioOn ? '♪ ' : '❚❚ ') + (tr ? tr.title : 'No songs');
     rPlay.innerHTML = radioOn ? '&#10074;&#10074;' : '&#9654;';
+    if (typeof mTitle !== 'undefined' && mTitle) { mTitle.textContent = (radioOn ? '♪ ' : '❚❚ ') + (tr ? tr.title : 'No songs'); mPlay.textContent = radioOn ? 'PAUSE' : 'PLAY'; }
   }
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function noiseSrc() {
@@ -1837,11 +1886,12 @@ body.touch .busrow { min-height: 56px; }
   });
   function renderRanks() {
     var r = NET.ranks;
-    if (!NET.match || !r) { rankEl.hidden = true; return; }
-    rankEl.innerHTML = r.ranks.map(function (x, i) {
+    if (!NET.match) { rankEl.hidden = true; return; }
+    if (!r) { rankEl.innerHTML = '<p class="note">Waiting for the race result...</p>'; rankEl.hidden = false; return; }
+    rankEl.innerHTML = '<div class="kicker">Race result</div>' + r.ranks.map(function (x, i) {
       var nm = String(x.name || '');
       return '<div class="mwrow"><b>' + (i + 1) + '</b>' + avatarHtml({ name: nm, img: famImg(nm) }, 36) + '<span class="t">' + fmtTime(x.tm) + '</span><span class="dot" style="background:' + (BUS_CSS[x.col | 0] || BUS_CSS[0]) + '"></span></div>';
-    }).join('') + (r.left > 0 ? '<p class="note">Still racing: ' + r.left + '</p>' : '<p class="note">Race finished!</p>');
+    }).join('') + (r.left > 0 ? '<p class="note">Still racing: ' + r.left + '. This list updates by itself.</p>' : '<p class="note"><b>Race finished!</b></p>');
     rankEl.hidden = false;
   }
   lobbyBuses.addEventListener('click', function (e) {
@@ -2293,6 +2343,13 @@ body.touch .busrow { min-height: 56px; }
   modeBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
   modeBtn.addEventListener('click', function () { toggleAuto(); modeBtn.blur(); });
 
+  var mTitle = document.getElementById('mTitle'), mPlay = document.getElementById('mPlay'), obEl = document.getElementById('ob'), inplay = false;
+  document.getElementById('mPlay').addEventListener('click', function () { initAudio(); radioStarted = true; toggleRadio(); });
+  document.getElementById('mNext').addEventListener('click', function () { initAudio(); radioStarted = true; if (!radioOn) startMusic(); else nextTrack(1); });
+  document.getElementById('mPrev').addEventListener('click', function () { initAudio(); radioStarted = true; if (!radioOn) startMusic(); else nextTrack(-1); });
+  document.getElementById('obTop').addEventListener('click', function (e) { obEl.classList.toggle('open'); if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
+  obEl.addEventListener('click', function () { obEl.classList.remove('open'); });
+  try { document.body.addEventListener('click', function () { try { if (screen.orientation && screen.orientation.lock && document.body.classList.contains('touch')) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }, { once: true }); } catch (e) {}
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 820;
   if (isTouch) document.body.classList.add('touch');
   Array.prototype.forEach.call(document.querySelectorAll('.pad button'), function (b) {
@@ -2679,6 +2736,7 @@ body.touch .busrow { min-height: 56px; }
     else if (phase === 'ride') ridersStep(dt);
     if (phase === 'drive' || phase === 'ride') ghostsStep(dt);
     talkersCheck();
+    var ip = phase === 'drive' || phase === 'ride' || phase === 'paused'; if (ip !== inplay) { inplay = ip; document.body.classList.toggle('inplay', ip); if (!ip) obEl.classList.remove('open'); }
     if (chatToastT > 0) { chatToastT -= dt; if (chatToastT <= 0) chatToast.hidden = true; }
     visuals(dt); audio(dt); hud(dt);
     renderer.render(scene, camera);
