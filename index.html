@@ -345,42 +345,63 @@ body.touch .people { flex-direction: row; left: 50%; top: auto; bottom: 118px; t
 body.touch .people .pp { width: 40px; height: 40px; }
 body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 
-/* ---------- phone held upright (portrait), v2.9 ---------- */
+/* ---------- phone held upright (portrait), v3.1: layout drawn by the family ---------- */
 @media (orientation: portrait) {
-  body.touch { --tb: 44px; --pb: min(21.5vw, 100px); --padB: calc(14px + env(safe-area-inset-bottom, 0px)); }
-  body.touch .brand { height: var(--tb); font-size: 17px; padding-left: 58px; }
-  body.touch .topbtns { top: calc(var(--tb) + 4px); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); gap: 6px; }
-  body.touch .topbtns .menutop { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 6px 2px; font-size: 14px; letter-spacing: 0.03em; text-align: center; }
-  body.touch .tl { top: calc(var(--tb) + 60px); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); padding: 8px 12px; }
-  body.touch .stats { grid-template-columns: repeat(3, 1fr); gap: 2px 10px; margin-bottom: 0; }
-  body.touch .stats .v { font-size: 19px; }
-  body.touch .tc { top: calc(var(--tb) + 168px); width: 92vw; max-width: none; }
-  body.touch .pad.l { left: max(8px, env(safe-area-inset-left, 0px)); bottom: var(--padB); width: calc(var(--pb) * 2 + 8px); }
-  body.touch .pad.r { right: max(8px, env(safe-area-inset-right, 0px)); bottom: var(--padB); width: calc(var(--pb) * 2 + 8px); }
-  body.touch .pad button { height: calc(var(--pb) * 1.15); min-width: 0; padding: 0; }
-  body.touch .pad .gears button { font-size: 14px; }
-  body.touch .pad .gas, body.touch .pad .brk { font-size: 17px; letter-spacing: 0.02em; }
-  body.touch .pad .horn { height: calc(var(--pb) * 0.7); font-size: 26px; }
-  body.touch .pad .gears button { height: calc(var(--pb) * 0.72); font-size: 16px; }
-  body.touch .pad .gas, body.touch .pad .brk { height: calc(var(--pb) * 1.7); font-size: 24px; }
-  body.touch .bc { top: auto; bottom: calc(var(--padB) + var(--pb) * 2.42 + 16px); left: auto; right: max(8px, env(safe-area-inset-right, 0px)); transform: none; min-width: 0; width: calc(var(--pb) * 2 + 8px); padding: 6px 8px; }
-  body.touch .dash { gap: 12px; margin-bottom: 4px; }
-  body.touch .gear { font-size: 38px; }
-  body.touch .spd { font-size: 34px; }
-  body.touch.inplay .mbar { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 82px); align-items: flex-start; max-width: calc(var(--pb) * 2 + 8px); }
-  .mbar button { width: calc((var(--pb) * 2 + 8px - 20px) / 3); height: 50px; font-size: 12px; letter-spacing: 0; padding: 0; }
-  body.touch .talk, body.touch.ride .talk { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 14px); width: calc(var(--pb) * 2 + 8px); height: 60px; border-radius: 30px; flex-direction: row; gap: 8px; }
-  body.touch .talk .mic { font-size: 28px; }
-  body.touch .talk small { font-size: 14px; }
-  body.touch .people { left: max(8px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(var(--padB) + var(--pb) * 1.87 + 150px); }
+  body.touch { --tb: 44px; --padB: calc(10px + env(safe-area-inset-bottom, 0px)); --U: calc(100vw - 24px); --wl: calc(var(--U) * 0.33); --wc: calc(var(--U) * 0.30); --wr: calc(var(--U) * 0.37); --ph: clamp(64px, 12.5vh, 110px); }
+  body.touch .brand { height: var(--tb); font-size: 13px; padding: 0 0 0 36px; justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+  body.touch #obTop { display: none !important; }
+  body.touch .tl { pointer-events: auto; }
+  body.touch .brand .ver { font-size: 10px; }
+  body.touch .topbtns { top: 4px; right: 4px; left: auto; gap: 4px; }
+  body.touch .topbtns .menutop { flex: none; min-width: 0; min-height: 36px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; border-width: 2px; }
+  /* top row: minimap + facts | gear and speed | music */
+  body.touch .tl { top: calc(var(--tb) + 6px); left: 6px; right: auto; width: 42vw; padding: 6px 8px; }
+  body.touch .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px 4px; margin-bottom: 4px; }
+  body.touch .stats > div { min-width: 0; }
+  body.touch .stats .v, body.touch .stats .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  body.touch .stats .v { font-size: 11px; }
+  body.touch .stats .v.sm { font-size: 9px; }
+  body.touch .stats .k { font-size: 8px; letter-spacing: 0.04em; }
+  body.touch #mm { display: block; width: 78%; height: auto; aspect-ratio: 1; margin: 0 auto; }
+  body.touch .bc { top: calc(var(--tb) + 6px); bottom: auto; left: calc(12px + 42vw); right: auto; transform: none; min-width: 0; width: 24vw; padding: 6px 4px; }
+  body.touch .gearbox .k, body.touch .unit { display: none; }
+  body.touch .gearbox { gap: 2px; }
+  body.touch .dash { gap: 8px; margin-bottom: 4px; }
+  body.touch .gear { font-size: 28px; }
+  body.touch .spd { font-size: 24px; }
+  body.touch #modeBtn { font-size: 11px; padding: 3px 8px; }
+  body.touch .bar { display: flex; }
+  body.touch .rpmrow { display: none; }
+  body.touch.inplay .mbar { top: calc(var(--tb) + 6px); bottom: auto; left: auto; right: 6px; transform: none; align-items: stretch; width: 28vw; max-width: none; }
+  body.touch .mbar .mrow { gap: 3px; }
+  .mbar button { flex: 1 1 0; width: auto; min-width: 0; height: 46px; padding: 0; font-size: 14px; letter-spacing: 0; border-radius: 12px; }
+  body.touch .mbar .mtitle { font-size: 11px; padding: 2px 6px; }
+  body.touch .chip { font-size: 13px; padding: 4px 10px; }
+  body.touch .tc { top: calc(var(--tb) + 6px + 42vw + 100px); width: 70vw; max-width: none; }
+  /* bottom row: steer | talk + horn | gears, brake, gas */
+  body.touch .pad.l { left: 6px; bottom: var(--padB); width: var(--wl); }
+  body.touch .pad.r { right: 6px; bottom: var(--padB); width: var(--wr); }
+  body.touch .pad .row { gap: 6px; }
+  body.touch .pad button { min-width: 0; padding: 0; height: var(--ph); border-radius: 18px; }
+  body.touch .pad.l > .row:first-child { position: fixed; left: calc(12px + var(--wl)); width: var(--wc); bottom: var(--padB); }
+  body.touch .pad .horn { height: calc(var(--ph) * 0.78); font-size: 24px; width: 100%; }
+  body.touch .pad .gears button { height: calc(var(--ph) * 0.62); font-size: 12px; border-radius: 14px; }
+  body.touch .pad .gas, body.touch .pad .brk { height: calc(var(--ph) * 1.5); font-size: 15px; letter-spacing: 0.01em; }
+  body.touch .pad.l { gap: 0; }
+  body.touch .talk, body.touch.ride .talk { left: calc(12px + var(--wl)); right: auto; transform: none; width: var(--wc); height: calc(var(--ph) * 0.9); bottom: calc(var(--padB) + var(--ph) * 0.78 + 6px); border-radius: 22px; flex-direction: column; gap: 0; }
+  body.touch .talk .mic { font-size: 24px; }
+  body.touch .talk small { font-size: 10px; }
+  body.touch .people { left: 6px; transform: none; bottom: calc(var(--padB) + var(--ph) + 10px); }
+  body.touch .people .pp { width: 30px; height: 30px; }
+  body.touch .racepos { top: calc(var(--tb) + 6px + 42vw + 30px); right: 4px; transform: none; }
+  body.touch .racepos .rp { width: 40px; height: 40px; }
   body.touch .ob.open { top: calc(var(--tb) + 60px); width: min(420px, 92vw); }
-  body.touch .overlay { top: calc(var(--tb) + 58px); padding-bottom: calc(var(--padB) + 84px); align-items: flex-start; }
-  body.touch:not(.inplay) .talk { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; bottom: var(--padB); height: 62px; }
-  body.touch:not(.inplay) .people { bottom: calc(var(--padB) + 72px); left: 50%; transform: translateX(-50%); }
+  body.touch .chatpanel { top: calc(var(--tb) + 6px); }
+  body.touch .overlay { top: calc(var(--tb) + 6px); padding-bottom: calc(var(--padB) + 84px); align-items: flex-start; }
+  body.touch:not(.inplay) .talk { left: 8px; right: 8px; width: auto; bottom: var(--padB); height: 56px; flex-direction: row; gap: 8px; }
+  body.touch:not(.inplay) .people { bottom: calc(var(--padB) + 66px); left: 50%; transform: translateX(-50%); }
   body.touch .card { margin: 0 auto; }
-  body.touch .chatpanel { top: calc(var(--tb) + 60px); }
 }
-
 @media (orientation: landscape) {
   body.touch { --tb: 46px; --pb: clamp(60px, min(15vw, 24vh), 96px); }
   body.touch .brand { height: var(--tb); }
@@ -409,7 +430,6 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 .racepos .r3 { border-color: #e0944a; } .racepos .r3 i { background: #e0944a; color: #2a1200; border-color: #e0944a; }
 .racepos .me { box-shadow: 0 0 0 4px rgba(125, 255, 176, 0.75); }
 .racepos .fin::after { content: '\2713'; position: absolute; left: -4px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #7dffb0; color: #06260f; font: 800 12px/18px var(--label); text-align: center; }
-@media (orientation: portrait) { body.touch .racepos { top: calc(var(--tb) + 190px); transform: none; } body.touch .racepos .rp { width: 38px; height: 38px; } }
 @media (orientation: landscape) { body.touch .racepos { flex-direction: row; right: auto; left: 50%; top: calc(var(--tb) + 76px); transform: translateX(-50%); } }
 </style>
 </head>
@@ -483,7 +503,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   <button type="button" id="sndMute" class="btn alt">Mute everything</button>
 </div>
 <div class="mbar" id="mbar">
-  <div class="mrow"><button type="button" id="mPrev" aria-label="Previous song">BACK</button><button type="button" id="mPlay" aria-label="Play or pause">PLAY</button><button type="button" id="mNext" aria-label="Next song">NEXT</button></div>
+  <div class="mrow"><button type="button" id="mPrev" aria-label="Previous song">&#9664;&#9664;</button><button type="button" id="mPlay" aria-label="Play or pause">&#9654;</button><button type="button" id="mNext" aria-label="Next song">&#9654;&#9654;</button></div>
   <div class="mtitle" id="mTitle">Radio</div>
 </div>
 <div class="hud ob" id="ob">
@@ -514,7 +534,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     <div class="kicker">Choose your trip <span class="vtag" id="ver2"></span></div>
     <h1 class="big">ලොකු නන්ගිගේ ට්‍රිප් එක</h1>
     <div class="routes" id="routeList"></div>
-    <p class="whats">New in v3.0: live race positions (faces 1st, 2nd, 3rd on the right). Bigger phone buttons, music bar and on-board button. This page is practice mode, alone.</p>
+    <p class="whats">New in v3.1: phone layout redrawn like your picture: clear road, minimap on top, faces 1st 2nd 3rd on the right. This page is practice mode, alone.</p>
     <div class="foot">
       <span>Press 1, 2 or 3 to start. Drive from Kandy to the end of the road and stop at the last halt.</span>
       <span class="btns"><button type="button" class="btn" id="onlineBtn">Back to online lobby</button><button type="button" class="btn alt" id="crewBtn" hidden>People and driver</button><button type="button" class="btn alt" id="songsBtn">Add songs</button><button type="button" id="resumeBtn" class="btn" hidden>Resume trip</button></span>
@@ -619,7 +639,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
 <script>
 (function () {
   'use strict';
-  var VERSION = '3.0';
+  var VERSION = '3.1';
   var TRIP_NAME = 'ලොකු නන්ගිගේ ට්‍රිප් එක';
   var loading = document.getElementById('loading');
   if (!window.THREE) { loading.textContent = 'The 3D engine did not load. Check your connection and reload the page.'; return; }
@@ -1724,7 +1744,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
     var tr = tracks[trackIdx];
     rTitle.textContent = (radioOn ? '♪ ' : '❚❚ ') + (tr ? tr.title : 'No songs');
     rPlay.innerHTML = radioOn ? '&#10074;&#10074;' : '&#9654;';
-    if (typeof mTitle !== 'undefined' && mTitle) { mTitle.textContent = (radioOn ? '♪ ' : '❚❚ ') + (tr ? tr.title : 'No songs'); mPlay.textContent = radioOn ? 'PAUSE' : 'PLAY'; }
+    if (typeof mTitle !== 'undefined' && mTitle) { mTitle.textContent = (radioOn ? '♪ ' : '❚❚ ') + (tr ? tr.title : 'No songs'); mPlay.innerHTML = radioOn ? '&#10074;&#10074;' : '&#9654;'; }
   }
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function noiseSrc() {
@@ -2431,6 +2451,7 @@ body.touch .chatpanel { top: calc(var(--tb) + 6px); }
   document.getElementById('mPrev').addEventListener('click', function () { initAudio(); radioStarted = true; if (!radioOn) startMusic(); else nextTrack(-1); });
   document.getElementById('obTop').addEventListener('click', function (e) { obEl.classList.toggle('open'); if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); });
   obEl.addEventListener('click', function () { obEl.classList.remove('open'); });
+  var tlEl = document.querySelector ? document.querySelector('.tl') : null; if (tlEl && tlEl.addEventListener) tlEl.addEventListener('click', function () { if (document.body.classList.contains('touch') && inplay) obEl.classList.toggle('open'); });
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 820;
   if (isTouch) document.body.classList.add('touch');
   Array.prototype.forEach.call(document.querySelectorAll('.pad button'), function (b) {
